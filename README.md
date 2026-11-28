@@ -12,7 +12,7 @@
     </td>
     <td>
       <div>
-        <img src="https://joaopauloaramuni.github.io/image/logo_ES_vertical.png" alt="Logo do Projeto" width="120px"/>
+        <img src="docs/images/logo.svg" alt="Logo do Sistema de Matrículas" width="120px"/>
       </div>
     </td>
   </tr>
@@ -43,6 +43,8 @@
 ---
 
 ## 📚 Índice
+- [Entregas por etapa](#-entregas-por-etapa)
+- [Links Úteis](#-links-úteis)
 - [Sobre o Projeto](#-sobre-o-projeto)
 - [Funcionalidades Principais](#-funcionalidades-principais)
 - [Modelo de Análise](#-modelo-de-análise)
@@ -71,15 +73,42 @@
   - [Pré-requisitos](#pré-requisitos)
   - [Configurando o MongoDB Atlas](#-configurando-o-mongodb-atlas)
   - [Variáveis de Ambiente](#-variáveis-de-ambiente)
+  - [Instalação de Dependências](#-instalação-de-dependências)
   - [Como Executar a Aplicação](#-como-executar-a-aplicação)
 - [Deploy](#-deploy)
 - [Testes](#-testes)
 - [Estrutura de Pastas](#-estrutura-de-pastas)
 - [Histórico dos Modelos UML](#-histórico-dos-modelos-uml)
   - [Evolução dos modelos: inicial x final](#evolução-dos-modelos-inicial-x-final)
+- [Documentações utilizadas](#-documentações-utilizadas)
 - [Autores](#-autores)
+- [Contribuição](#-contribuição)
 - [Agradecimentos](#-agradecimentos)
 - [Licença](#-licença)
+
+---
+
+## 📦 Entregas por etapa
+
+Cada etapa do processo de desenvolvimento foi entregue em um commit separado, então dá para ver o projeto exatamente como estava em cada fase:
+
+| Etapa | Entrega pedida no enunciado | Commit |
+| :---: | :--- | :--- |
+| 1 | Modelo de Análise: diagrama de casos de uso + histórias de usuário | [`b775f41`](https://github.com/gabrielmotavr/sistema_matricula/tree/b775f41) |
+| 2 | Projeto Estrutural: diagrama de classes + projeto Spring Boot com classes, atributos e **stubs** dos métodos | [`c3c5174`](https://github.com/gabrielmotavr/sistema_matricula/tree/c3c5174) |
+| 3 | Autenticação: login com validação de senha para alunos, professores e secretaria | [`1d2f9e2`](https://github.com/gabrielmotavr/sistema_matricula/tree/1d2f9e2) |
+| 4 | Protótipo: funcionalidades com React + Vite e persistência no MongoDB Atlas | [`f21a42a`](https://github.com/gabrielmotavr/sistema_matricula/tree/f21a42a) |
+| 5 | Correção dos diagramas: revisão modelo x código, arquitetura e implantação | [`a694400`](https://github.com/gabrielmotavr/sistema_matricula/tree/a694400) e seguintes |
+
+---
+
+## 🔗 Links Úteis
+
+* 💻 **Repositório:** [github.com/gabrielmotavr/sistema_matricula](https://github.com/gabrielmotavr/sistema_matricula)
+* 📐 **Modelos UML (todas as versões):** [`docs/diagramas`](docs/diagramas)
+* 🎤 **Roteiro da apresentação:** [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md)
+* 🔌 **Documentação da API:** [Endpoints da API](#endpoints-da-api)
+* 🌐 **Demo online:** o protótipo roda localmente (veja [Como Executar a Aplicação](#-como-executar-a-aplicação)).
 
 ---
 
@@ -113,7 +142,7 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 ### Diagrama de Casos de Uso
 
 <p align="center">
-  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v4/caso-de-uso.puml" alt="Diagrama de Casos de Uso">
+  <img src="docs/diagramas/v4/caso-de-uso.svg" alt="Diagrama de Casos de Uso">
 </p>
 
 > Fonte do diagrama (versão atual): [`docs/diagramas/v4/caso-de-uso.puml`](docs/diagramas/v4/caso-de-uso.puml) (PlantUML). A versão inicial está em [`v1/caso-de-uso.puml`](docs/diagramas/v1/caso-de-uso.puml).
@@ -155,7 +184,7 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 | :---: | :--- |
 | RN01 | Todo usuário precisa fazer login com usuário e senha para acessar o sistema. |
 | RN02 | Cada curso tem um nome, um número de créditos e é formado por várias disciplinas. |
-| RN03 | O aluno pode se matricular em no máximo **4 disciplinas obrigatórias** (1ª opção) e **2 optativas** (alternativas) por semestre. |
+| RN03 | O aluno pode se matricular em no máximo **4 disciplinas obrigatórias** (1ª opção) e **2 optativas** (alternativas) por semestre. As duas categorias têm limites independentes, e a matrícula informa o tipo escolhido. |
 | RN04 | Matrículas e cancelamentos só podem ser feitos **durante o período de matrículas**. |
 | RN05 | Uma disciplina aceita no máximo **60 alunos**. Ao atingir esse número, as inscrições são encerradas. |
 | RN06 | Ao final do período, a disciplina com **pelo menos 3 alunos** fica **ativa**; caso contrário, é **cancelada**. |
@@ -316,10 +345,10 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 ### Diagrama de Classes
 
 <p align="center">
-  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v3/diagrama-de-classes.puml" alt="Diagrama de Classes">
+  <img src="docs/diagramas/v4/diagrama-de-classes.svg" alt="Diagrama de Classes">
 </p>
 
-> Fonte do diagrama (versão atual): [`docs/diagramas/v3/diagrama-de-classes.puml`](docs/diagramas/v3/diagrama-de-classes.puml) (PlantUML). Versões anteriores no [Histórico dos Modelos UML](#-histórico-dos-modelos-uml).
+> Fonte do diagrama (versão atual): [`docs/diagramas/v4/diagrama-de-classes.puml`](docs/diagramas/v4/diagrama-de-classes.puml) (PlantUML). Versões anteriores no [Histórico dos Modelos UML](#-histórico-dos-modelos-uml).
 
 **Decisões de modelagem**
 
@@ -378,7 +407,7 @@ Sem token, ou com token inválido, a API responde **401 Unauthorized**. Com toke
 ### Fluxo de Login
 
 <p align="center">
-  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v2/sequencia-login.puml" alt="Diagrama de Sequência do Login">
+  <img src="docs/diagramas/v2/sequencia-login.svg" alt="Diagrama de Sequência do Login">
 </p>
 
 > Fonte do diagrama: [`docs/diagramas/v2/sequencia-login.puml`](docs/diagramas/v2/sequencia-login.puml) (PlantUML).
@@ -422,7 +451,7 @@ Na primeira execução, se o banco estiver vazio, o back-end cria dados de exemp
 
 | Matricular-se em disciplina (UC03) | Encerrar período (UC14 + UC15) |
 | :---: | :---: |
-| <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v3/sequencia-matricula.puml" alt="Sequência da matrícula"> | <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v3/sequencia-encerrar-periodo.puml" alt="Sequência do encerramento do período"> |
+| <img src="docs/diagramas/v3/sequencia-matricula.svg" alt="Sequência da matrícula"> | <img src="docs/diagramas/v3/sequencia-encerrar-periodo.svg" alt="Sequência do encerramento do período"> |
 
 > Fontes: [`sequencia-matricula.puml`](docs/diagramas/v3/sequencia-matricula.puml) e [`sequencia-encerrar-periodo.puml`](docs/diagramas/v3/sequencia-encerrar-periodo.puml).
 
@@ -504,7 +533,7 @@ O sistema é uma aplicação **cliente-servidor** em três partes: uma **SPA em 
 ### Diagrama de Arquitetura
 
 <p align="center">
-  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v4/arquitetura.puml" alt="Diagrama de Arquitetura (Componentes)">
+  <img src="docs/diagramas/v4/arquitetura.svg" alt="Diagrama de Arquitetura (Componentes)">
 </p>
 
 > Fonte do diagrama: [`docs/diagramas/v4/arquitetura.puml`](docs/diagramas/v4/arquitetura.puml) (PlantUML).
@@ -512,7 +541,7 @@ O sistema é uma aplicação **cliente-servidor** em três partes: uma **SPA em 
 ### Diagrama de Implantação
 
 <p align="center">
-  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v4/implantacao.puml" alt="Diagrama de Implantação">
+  <img src="docs/diagramas/v4/implantacao.svg" alt="Diagrama de Implantação">
 </p>
 
 > Fonte do diagrama: [`docs/diagramas/v4/implantacao.puml`](docs/diagramas/v4/implantacao.puml) (PlantUML).
@@ -593,6 +622,32 @@ Em desenvolvimento **não é preciso configurar nada**: o Vite repassa as chamad
 | Variável | Descrição | Exemplo |
 | :--- | :--- | :--- |
 | `VITE_API_URL` | URL base do back-end em produção. | `https://minha-api.com` |
+
+### 📦 Instalação de Dependências
+
+1. **Clone o repositório:**
+
+```bash
+git clone https://github.com/gabrielmotavr/sistema_matricula.git
+cd sistema_matricula
+```
+
+2. **Front-end (React):**
+
+```bash
+cd frontend
+npm install
+cd ..
+```
+
+3. **Back-end (Spring Boot):** o Maven Wrapper baixa o Maven e as dependências automaticamente.
+
+```bash
+cd backend
+./mvnw clean install      # Linux/Mac
+mvnw.cmd clean install    # Windows
+cd ..
+```
 
 ### ⚡ Como Executar a Aplicação
 
@@ -686,7 +741,7 @@ npm run build
 ├── LICENSE                           # ⚖️ Licença MIT.
 ├── template_README.md                # 📄 Template de README fornecido pelo professor.
 ├── docs/
-│   ├── diagramas/                    # 📐 Modelos UML (PlantUML), uma pasta por versão.
+│   ├── diagramas/                    # 📐 Modelos UML: fonte .puml + imagem .svg, uma pasta por versão.
 │   │   ├── v1/                       # Versão inicial (análise + projeto estrutural).
 │   │   │   ├── caso-de-uso.puml
 │   │   │   └── diagrama-de-classes.puml
@@ -697,11 +752,12 @@ npm run build
 │   │   │   ├── diagrama-de-classes.puml
 │   │   │   ├── sequencia-matricula.puml
 │   │   │   └── sequencia-encerrar-periodo.puml
-│   │   └── v4/                       # Revisão final.
+│   │   └── v4/                       # Revisão final (vigente).
 │   │       ├── caso-de-uso.puml
+│   │       ├── diagrama-de-classes.puml
 │   │       ├── arquitetura.puml
 │   │       └── implantacao.puml
-│   ├── images/                       # 📸 Capturas de tela do protótipo.
+│   ├── images/                       # 📸 Logo e capturas de tela do protótipo.
 │   └── roteiro-apresentacao.md       # 🎤 Roteiro da apresentação final.
 │
 ├── frontend/                         # ⚛️ Aplicação React + Vite
@@ -750,9 +806,11 @@ Todas as versões dos modelos ficam guardadas em [`docs/diagramas`](docs/diagram
 | v1 | [Casos de Uso](docs/diagramas/v1/caso-de-uso.puml), [Classes](docs/diagramas/v1/diagrama-de-classes.puml) | Modelo de análise e projeto estrutural iniciais. |
 | v2 | [Classes](docs/diagramas/v2/diagrama-de-classes.puml), [Sequência do Login](docs/diagramas/v2/sequencia-login.puml) | Autenticação: `Usuario.validarSenha` passou a receber o `PasswordEncoder` (a senha agora é um hash BCrypt), nova classe `AuthService` e diagrama de sequência do login. |
 | v3 | [Classes](docs/diagramas/v3/diagrama-de-classes.puml), [Sequência da Matrícula](docs/diagramas/v3/sequencia-matricula.puml), [Sequência do Encerramento](docs/diagramas/v3/sequencia-encerrar-periodo.puml) | Protótipo: novos serviços de cadastro (`CursoService`, `DisciplinaService`, `CadastroUsuarioService`, `CurriculoService`); `SistemaCobranca` ganhou consultas (`consultarDoAluno`, `listarPorSemestre`); `PeriodoMatriculaService` ganhou `buscarPeriodoAtual`, `estaAbertoHoje` e `listarPeriodos` e passou a notificar a cobrança ao cancelar disciplinas; `Aluno.limite(tipo)`; multiplicidade `Cobranca → Disciplina` corrigida para `0..6` (a cobrança pode ficar sem disciplinas após cancelamentos). |
-| v4 | [Casos de Uso](docs/diagramas/v4/caso-de-uso.puml), [Arquitetura](docs/diagramas/v4/arquitetura.puml), [Implantação](docs/diagramas/v4/implantacao.puml) | Revisão final dos modelos x código: novo **UC16 - Consultar Cobranças do Semestre** (surgiu no protótipo), UC05 passou a incluir o valor do semestre, UC15 passou a incluir UC06 (recalcular cobranças); novos diagramas de **arquitetura** (componentes) e **implantação**. O diagrama de classes vigente continua sendo o **v3**. |
+| v4 | [Casos de Uso](docs/diagramas/v4/caso-de-uso.puml), [Classes](docs/diagramas/v4/diagrama-de-classes.puml), [Arquitetura](docs/diagramas/v4/arquitetura.puml), [Implantação](docs/diagramas/v4/implantacao.puml) | Revisão final dos modelos x código: novo **UC16 - Consultar Cobranças do Semestre** (surgiu no protótipo), UC05 passou a incluir o valor do semestre, UC15 passou a incluir UC06 (recalcular cobranças); novos diagramas de **arquitetura** (componentes) e **implantação**; diagrama de classes revisado contra o código (incluídos `DisciplinaService.resumirPorId` e a constante `TAMANHO_MINIMO_SENHA`). |
 
-> **Versões vigentes:** Casos de Uso **v4** · Classes **v3** · Sequências **v2** (login) e **v3** (matrícula e encerramento) · Arquitetura e Implantação **v4**.
+> Cada diagrama tem o fonte (`.puml`) e a imagem gerada (`.svg`) na mesma pasta.
+>
+> **Versões vigentes:** Casos de Uso **v4** · Classes **v4** · Sequências **v2** (login) e **v3** (matrícula e encerramento) · Arquitetura e Implantação **v4**.
 
 ### Evolução dos modelos: inicial x final
 
@@ -769,11 +827,33 @@ Todas as versões dos modelos ficam guardadas em [`docs/diagramas`](docs/diagram
 
 ---
 
+## 🔗 Documentações utilizadas
+
+* 📖 **Enunciado:** Laboratório 03 - Sistema de Matrículas (DIAW - PUC Minas)
+* 📖 **Template do README:** [template_README.md do Prof. João Paulo Aramuni](https://github.com/joaopauloaramuni/desenvolvimento-e-integracao-de-aplicacoes-web/blob/main/TEMPLATES/template_README.md)
+* 📖 **Back-end:** [Spring Boot](https://docs.spring.io/spring-boot/index.html) · [Spring Data MongoDB](https://docs.spring.io/spring-data/mongodb/reference/) · [Spring Security - OAuth2 Resource Server (JWT)](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html)
+* 📖 **Banco de dados:** [MongoDB Atlas](https://www.mongodb.com/docs/atlas/)
+* 📖 **Front-end:** [React](https://react.dev/reference/react) · [Vite](https://vite.dev/config/) · [React Router](https://reactrouter.com/)
+* 📖 **Modelagem:** [PlantUML](https://plantuml.com/)
+* 📖 **Padrão de commits:** [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/)
+
+---
+
 ## 👥 Autores
 
-| 👤 Nome | :octocat: GitHub |
-|---------|-----------------|
-| Gabriel Mota | <a href="https://github.com/gabrielmotavr">gabrielmotavr</a> |
+| 👤 Nome | 🖼️ Foto | :octocat: GitHub |
+|---------|----------|-----------------|
+| Gabriel Mota | <div align="center"><img src="https://github.com/gabrielmotavr.png" width="70px" height="70px"></div> | <div align="center"><a href="https://github.com/gabrielmotavr"><img src="https://joaopauloaramuni.github.io/image/github6.png" width="50px" height="50px"></a></div> |
+
+---
+
+## 🤝 Contribuição
+
+1. Faça um `fork` do projeto.
+2. Crie uma branch para sua feature (`git checkout -b feature/minha-feature`).
+3. Faça commit das mudanças (`git commit -m 'feat: adiciona nova funcionalidade X'`), seguindo o padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/).
+4. Envie para a branch (`git push origin feature/minha-feature`).
+5. Abra um **Pull Request**.
 
 ---
 

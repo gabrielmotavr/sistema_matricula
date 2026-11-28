@@ -38,7 +38,7 @@ Se sobrar tempo: tentar entrar com senha errada (mensagem de erro) e mostrar que
 
 ## 4. Modelo x código (2 min)
 
-- Abrir o **diagrama de classes v3** e, ao lado, `Aluno.java` / `Disciplina.java`: os métodos têm **os mesmos nomes** (`podeMatricular`, `inscricoesAbertas`, `definirSituacaoFinal`).
+- Abrir o **diagrama de classes v4** e, ao lado, `Aluno.java` / `Disciplina.java`: os métodos têm **os mesmos nomes** (`podeMatricular`, `inscricoesAbertas`, `definirSituacaoFinal`).
 - Mostrar a tabela **"Regras de negócio x código x testes"** do README.
 - Mostrar o **diagrama de arquitetura**: Controller → Service → Repository → MongoDB Atlas, com o `SistemaCobranca` como interface.
 - Rodar `mvnw.cmd test` → **47 testes, 0 falhas**.
@@ -51,7 +51,7 @@ Mostrar a seção **"Evolução dos modelos: inicial x final"** do README:
 | :-: | :--- |
 | v1 → v2 | `validarSenha` passou a receber o `PasswordEncoder`: a senha virou hash BCrypt, então não dá para comparar com `equals`. Entrou o `AuthService`. |
 | v2 → v3 | O protótipo precisou de serviços de cadastro; o `SistemaCobranca` ganhou consultas; o encerramento do período passou a cancelar matrículas e recalcular cobranças. Multiplicidade `Cobranca → Disciplina` corrigida para `0..6`. |
-| v3 → v4 | Novo caso de uso **UC16 - Consultar Cobranças**, que surgiu no protótipo; diagramas de **arquitetura** e **implantação**. |
+| v3 → v4 | Novo caso de uso **UC16 - Consultar Cobranças**, que surgiu no protótipo; diagrama de classes conferido contra o código (`resumirPorId`); diagramas de **arquitetura** e **implantação**. |
 
 ## Perguntas prováveis
 
