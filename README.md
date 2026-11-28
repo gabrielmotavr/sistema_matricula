@@ -106,7 +106,6 @@ Cada etapa do processo de desenvolvimento foi entregue em um commit separado, en
 
 * 💻 **Repositório:** [github.com/gabrielmotavr/sistema_matricula](https://github.com/gabrielmotavr/sistema_matricula)
 * 📐 **Modelos UML (todas as versões):** [`docs/diagramas`](docs/diagramas)
-* 🎤 **Roteiro da apresentação:** [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md)
 * 🔌 **Documentação da API:** [Endpoints da API](#endpoints-da-api)
 * 🌐 **Demo online:** o protótipo roda localmente (veja [Como Executar a Aplicação](#-como-executar-a-aplicação)).
 
@@ -491,8 +490,6 @@ Todas as rotas, exceto o login, exigem o cabeçalho `Authorization: Bearer <toke
 4. Volte como **`gabriel`**: as matrículas em disciplinas canceladas aparecem como canceladas e o valor caiu para ES101 + ES102.
 5. Como **`secretaria`**: cadastre uma disciplina, gere o currículo de **2027/2** e abra um novo período para esse semestre.
 
-> O roteiro completo da apresentação, com as perguntas prováveis, está em [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md).
-
 ### Demonstração
 
 Capturas de tela do protótipo rodando com o MongoDB Atlas (imagens em [`docs/images`](docs/images)).
@@ -757,8 +754,7 @@ npm run build
 │   │       ├── diagrama-de-classes.puml
 │   │       ├── arquitetura.puml
 │   │       └── implantacao.puml
-│   ├── images/                       # 📸 Logo e capturas de tela do protótipo.
-│   └── roteiro-apresentacao.md       # 🎤 Roteiro da apresentação final.
+│   └── images/                       # 📸 Logo e capturas de tela do protótipo.
 │
 ├── frontend/                         # ⚛️ Aplicação React + Vite
 │   ├── .env.example                  # 🧩 Variáveis de ambiente do front-end.
