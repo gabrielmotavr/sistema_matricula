@@ -22,7 +22,7 @@
 
 ## 🚧 Status do Projeto
 
-[![Versão](https://img.shields.io/badge/Versão-v0.2.0-blue?style=for-the-badge)](https://github.com/gabrielmotavr/sistema_matricula)
+[![Versão](https://img.shields.io/badge/Versão-v0.3.0-blue?style=for-the-badge)](https://github.com/gabrielmotavr/sistema_matricula)
 ![Status](https://img.shields.io/badge/Status-Em_desenvolvimento-yellow?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-25-007ec6?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.x-007ec6?style=for-the-badge&logo=springboot&logoColor=white)
@@ -35,7 +35,7 @@
 | :--- | :--- | :---: |
 | 1 | **Modelo de Análise:** Diagrama de Casos de Uso + Histórias de Usuário | ✅ |
 | 2 | **Projeto Estrutural:** Diagrama de Classes + projeto Spring Boot (classes, atributos e stubs) | ✅ |
-| 3 | **Autenticação:** login para alunos, professores e secretaria | ⏳ |
+| 3 | **Autenticação:** login para alunos, professores e secretaria | ✅ |
 | 4 | **Protótipo:** funcionalidades com React + Vite e MongoDB Atlas | ⏳ |
 | 5 | **Correção dos diagramas** conforme feedback | ⏳ |
 
@@ -51,7 +51,16 @@
 - [Projeto Estrutural](#-projeto-estrutural)
   - [Diagrama de Classes](#diagrama-de-classes)
   - [Rastreabilidade: modelo x código](#rastreabilidade-modelo-x-código)
+- [Autenticação](#-autenticação)
+  - [Fluxo de Login](#fluxo-de-login)
+  - [Usuários de teste](#usuários-de-teste)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
+- [Instalação e Execução](#-instalação-e-execução)
+  - [Pré-requisitos](#pré-requisitos)
+  - [Configurando o MongoDB Atlas](#-configurando-o-mongodb-atlas)
+  - [Variáveis de Ambiente](#-variáveis-de-ambiente)
+  - [Como Executar a Aplicação](#-como-executar-a-aplicação)
+- [Testes](#-testes)
 - [Estrutura de Pastas](#-estrutura-de-pastas)
 - [Histórico dos Modelos UML](#-histórico-dos-modelos-uml)
 - [Autores](#-autores)
@@ -282,10 +291,10 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 ### Diagrama de Classes
 
 <p align="center">
-  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v1/diagrama-de-classes.puml" alt="Diagrama de Classes">
+  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v2/diagrama-de-classes.puml" alt="Diagrama de Classes">
 </p>
 
-> Fonte do diagrama: [`docs/diagramas/v1/diagrama-de-classes.puml`](docs/diagramas/v1/diagrama-de-classes.puml) (PlantUML).
+> Fonte do diagrama (versão atual): [`docs/diagramas/v2/diagrama-de-classes.puml`](docs/diagramas/v2/diagrama-de-classes.puml) (PlantUML). Versões anteriores no [Histórico dos Modelos UML](#-histórico-dos-modelos-uml).
 
 **Decisões de modelagem**
 
@@ -302,11 +311,50 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 | `Usuario`, `Aluno`, `Professor`, `Secretaria` | [`backend/src/main/java/.../model`](backend/src/main/java/br/pucminas/sistemamatricula/model) |
 | `Curso`, `Disciplina`, `Curriculo`, `PeriodoMatricula`, `Matricula`, `Cobranca` | [`backend/src/main/java/.../model`](backend/src/main/java/br/pucminas/sistemamatricula/model) |
 | `Perfil`, `TipoMatricula`, `StatusMatricula`, `StatusDisciplina` | [`backend/src/main/java/.../model/enums`](backend/src/main/java/br/pucminas/sistemamatricula/model/enums) |
-| `SistemaCobranca`, `SistemaCobrancaSimulado`, `MatriculaService`, `PeriodoMatriculaService`, `ProfessorService` | [`backend/src/main/java/.../service`](backend/src/main/java/br/pucminas/sistemamatricula/service) |
+| `AuthService`, `SistemaCobranca`, `SistemaCobrancaSimulado`, `MatriculaService`, `PeriodoMatriculaService`, `ProfessorService` | [`backend/src/main/java/.../service`](backend/src/main/java/br/pucminas/sistemamatricula/service) |
 | Repositórios (Spring Data MongoDB) | [`backend/src/main/java/.../repository`](backend/src/main/java/br/pucminas/sistemamatricula/repository) |
 
 > [!NOTE]
-> Nesta etapa os métodos de negócio são **stubs**: têm a assinatura do diagrama, mas o corpo lança `UnsupportedOperationException`. Eles serão implementados na etapa do protótipo.
+> Os métodos de negócio ainda são **stubs** (têm a assinatura do diagrama, mas o corpo lança `UnsupportedOperationException`) e serão implementados na etapa do protótipo. Já implementados: `Usuario.validarSenha` e `AuthService` (login).
+
+---
+
+## 🔐 Autenticação
+
+Todo acesso ao sistema exige login com **usuário e senha** (RN01), para os três perfis: aluno, professor e secretaria.
+
+- **Senhas criptografadas:** as senhas são gravadas no MongoDB como hash **BCrypt**, nunca em texto puro. A validação é feita em `Usuario.validarSenha(senha, encoder)`.
+- **Token JWT:** após o login, a API devolve um token **JWT** assinado (HS256) com o id, o nome, o login e o perfil do usuário, válido por 8 horas. O front-end envia o token em todas as requisições no cabeçalho `Authorization: Bearer <token>`.
+- **API sem sessão (stateless):** o servidor não guarda sessão. A cada requisição, o Spring Security valida a assinatura e a validade do token.
+- **Controle de acesso por perfil:**
+
+| Rota | Acesso |
+| :--- | :--- |
+| `POST /api/auth/login` | Pública |
+| `GET /api/auth/me` | Qualquer usuário autenticado |
+| `/api/aluno/**` | Somente `ALUNO` |
+| `/api/professor/**` | Somente `PROFESSOR` |
+| `/api/secretaria/**` | Somente `SECRETARIA` |
+
+Sem token, ou com token inválido, a API responde **401 Unauthorized**. Com token de outro perfil, responde **403 Forbidden**. No front-end, o componente `RotaProtegida` impede abrir páginas sem login ou de outro perfil.
+
+### Fluxo de Login
+
+<p align="center">
+  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v2/sequencia-login.puml" alt="Diagrama de Sequência do Login">
+</p>
+
+> Fonte do diagrama: [`docs/diagramas/v2/sequencia-login.puml`](docs/diagramas/v2/sequencia-login.puml) (PlantUML).
+
+### Usuários de teste
+
+Na primeira execução, se o banco estiver vazio, o back-end cria os usuários abaixo (classe `DataInitializer`):
+
+| Perfil | Usuário | Senha |
+| :--- | :--- | :--- |
+| Secretaria | `secretaria` | `secretaria123` |
+| Professor | `joaopaulo` | `professor123` |
+| Aluno | `gabriel` | `aluno123` |
 
 ---
 
@@ -316,16 +364,109 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 * **Biblioteca:** React 19
 * **Linguagem:** JavaScript (ES6+)
 * **Build Tool:** Vite
+* **Rotas:** React Router
+* **Gerenciamento de Estado:** Context API (usuário logado)
 
 ### 🖥️ Back-end
 * **Linguagem:** Java 25 (JDK 25)
 * **Framework:** Spring Boot 4.0.x
 * **Build e dependências:** Apache Maven
 * **Banco de Dados:** MongoDB Atlas (Spring Data MongoDB)
-* **Autenticação:** Spring Security (login com usuário e senha)
+* **Autenticação:** Spring Security + OAuth2 Resource Server (JWT), senhas com BCrypt
 
 ### 📐 Modelagem
 * **Diagramas UML:** PlantUML
+
+---
+
+## 🔧 Instalação e Execução
+
+### Pré-requisitos
+
+* **Java JDK 25** (back-end Spring Boot)
+* **Apache Maven 3.9+** (ou use o Maven Wrapper `mvnw` incluído no projeto)
+* **Node.js 20+** e **npm** (front-end React + Vite)
+* Uma conta gratuita no **[MongoDB Atlas](https://www.mongodb.com/cloud/atlas)**
+
+### 🍃 Configurando o MongoDB Atlas
+
+1. Crie uma conta em [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas) e crie um cluster gratuito (**M0**).
+2. Em **Database Access**, crie um usuário do banco com usuário e senha.
+3. Em **Network Access**, adicione o seu IP (ou `0.0.0.0/0` para permitir qualquer IP durante o desenvolvimento).
+4. Em **Connect → Drivers**, copie a *connection string*, que tem este formato:
+   `mongodb+srv://USUARIO:SENHA@cluster0.xxxxx.mongodb.net/`
+5. Use essa string na variável `MONGODB_URI`, acrescentando o nome do banco: `.../sistema_matricula`.
+
+> As coleções (`alunos`, `professores`, `secretarias`, `cursos`, `disciplinas`...) são criadas automaticamente pelo Spring Data na primeira gravação.
+
+### 🔑 Variáveis de Ambiente
+
+#### 1 Back-end (Spring Boot)
+
+Copie `backend/.env.example` para **`backend/.env`** e preencha os valores. O `.env` é lido automaticamente pelo Spring (`spring.config.import`) e **não é versionado** (está no `.gitignore`). Também é possível definir as variáveis no sistema operacional.
+
+| Variável | Descrição | Exemplo |
+| :--- | :--- | :--- |
+| `MONGODB_URI` | Connection string do MongoDB Atlas. | `mongodb+srv://user:senha@cluster0.xxxxx.mongodb.net/sistema_matricula` |
+| `MONGODB_DATABASE` | Nome do banco de dados. | `sistema_matricula` |
+| `JWT_SECRET` | Chave secreta para assinar os tokens (mín. 32 caracteres). | `uma-frase-secreta-bem-longa-com-32-caracteres` |
+| `SERVER_PORT` | Porta do back-end (opcional). | `8080` |
+| `CORS_ORIGENS` | Origens do front-end autorizadas (opcional). | `http://localhost:5173` |
+| `SEED_ENABLED` | Cria usuários de teste se o banco estiver vazio (opcional). | `true` |
+
+#### 2 Front-end (React, Vite)
+
+Em desenvolvimento **não é preciso configurar nada**: o Vite repassa as chamadas de `/api` para `http://localhost:8080` (proxy em `vite.config.js`). Em produção, crie `frontend/.env` a partir de `frontend/.env.example`:
+
+| Variável | Descrição | Exemplo |
+| :--- | :--- | :--- |
+| `VITE_API_URL` | URL base do back-end em produção. | `https://minha-api.com` |
+
+### ⚡ Como Executar a Aplicação
+
+Execute em **dois terminais separados**.
+
+#### Terminal 1: Back-end (Spring Boot)
+
+```bash
+cd backend
+./mvnw spring-boot:run      # Linux/Mac
+mvnw.cmd spring-boot:run    # Windows
+```
+🚀 *O back-end estará disponível em **http://localhost:8080**.*
+
+#### Terminal 2: Front-end (React, Vite)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+🎨 *O front-end estará disponível em **http://localhost:5173**.*
+
+---
+
+## 🧪 Testes
+
+### Back-end
+```bash
+cd backend
+./mvnw test
+```
+*Ferramentas: JUnit 5, Spring Boot Test, MockMvc e Mockito.* Os testes simulam os repositórios, então **não precisam do MongoDB**.
+
+| Classe de teste | O que verifica |
+| :--- | :--- |
+| `UsuarioTest` | Validação de senha com BCrypt e senha nunca guardada em texto puro. |
+| `AuthControllerTest` | Login correto devolve token, senha errada → 401, campos vazios → 400, rota sem token → 401, aluno acessando rota da secretaria → 403. |
+| `SistemaMatriculaApplicationTests` | O contexto do Spring sobe corretamente. |
+
+### Front-end
+```bash
+cd frontend
+npm run lint
+npm run build
+```
 
 ---
 
@@ -336,22 +477,43 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 ├── README.md                         # 📘 Documentação principal do projeto.
 ├── docs/
 │   └── diagramas/                    # 📐 Modelos UML (PlantUML), uma pasta por versão.
-│       └── v1/
-│           ├── caso-de-uso.puml
-│           └── diagrama-de-classes.puml
+│       ├── v1/                       # Versão inicial (análise + projeto estrutural).
+│       │   ├── caso-de-uso.puml
+│       │   └── diagrama-de-classes.puml
+│       └── v2/                       # Autenticação.
+│           ├── diagrama-de-classes.puml
+│           └── sequencia-login.puml
+│
+├── frontend/                         # ⚛️ Aplicação React + Vite
+│   ├── .env.example                  # 🧩 Variáveis de ambiente do front-end.
+│   ├── vite.config.js                # ⚙️ Configuração do Vite (proxy /api -> 8080).
+│   ├── package.json                  # 📦 Dependências e scripts.
+│   └── src/
+│       ├── main.jsx / App.jsx        # 🚀 Entrada da aplicação e rotas.
+│       ├── components/               # 🧱 Layout e RotaProtegida.
+│       ├── contexts/                 # 🔐 Contexto de autenticação (usuário logado).
+│       ├── pages/                    # 📄 Login e páginas de cada perfil.
+│       ├── services/                 # 🔌 Cliente HTTP da API (envia o token JWT).
+│       └── index.css                 # 🎨 Estilos globais.
 │
 └── backend/                          # ☕ Aplicação Spring Boot (Java 25 + Maven)
+    ├── .env.example                  # 🧩 Variáveis de ambiente do back-end.
     ├── pom.xml                       # 🛠️ Build e dependências.
     ├── mvnw / mvnw.cmd               # 🧰 Maven Wrapper.
     └── src/
         ├── main/java/br/pucminas/sistemamatricula/
         │   ├── SistemaMatriculaApplication.java   # 🚀 Classe principal.
+        │   ├── config/               # 🔧 Carga inicial de dados (DataInitializer).
+        │   ├── controller/           # 🎮 Endpoints REST.
+        │   ├── dto/                  # ✉️ Objetos de entrada/saída da API.
+        │   ├── exception/            # 💥 Exceções e tratamento global de erros.
         │   ├── model/                # 🧬 Entidades (documentos do MongoDB).
         │   │   └── enums/            # 🏷️ Perfil, TipoMatricula, StatusMatricula, StatusDisciplina.
         │   ├── repository/           # 🗄️ Repositórios Spring Data MongoDB.
+        │   ├── security/             # 🛡️ Spring Security, JWT e CORS.
         │   └── service/              # ⚙️ Regras de negócio e casos de uso.
         ├── main/resources/
-        │   └── application.properties # ⚙️ Configuração (porta, MongoDB Atlas).
+        │   └── application.properties # ⚙️ Configuração (porta, MongoDB Atlas, JWT).
         └── test/java/                # 🧪 Testes.
 ```
 
@@ -364,6 +526,7 @@ Todas as versões dos modelos ficam guardadas em [`docs/diagramas`](docs/diagram
 | Versão | Diagramas | Descrição |
 | :---: | :--- | :--- |
 | v1 | [Casos de Uso](docs/diagramas/v1/caso-de-uso.puml), [Classes](docs/diagramas/v1/diagrama-de-classes.puml) | Modelo de análise e projeto estrutural iniciais. |
+| v2 | [Classes](docs/diagramas/v2/diagrama-de-classes.puml), [Sequência do Login](docs/diagramas/v2/sequencia-login.puml) | Autenticação: `Usuario.validarSenha` passou a receber o `PasswordEncoder` (a senha agora é um hash BCrypt), nova classe `AuthService` e diagrama de sequência do login. |
 
 ---
 

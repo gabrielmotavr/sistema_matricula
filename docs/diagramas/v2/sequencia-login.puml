@@ -1,0 +1,46 @@
+@startuml sequencia-login
+title Sistema de Matrículas - Sequência do Login (UC01) (v2)
+autonumber
+skinparam sequenceMessageAlign center
+
+actor "Usuário\n(Aluno, Professor\nou Secretaria)" as U
+participant "Front-end\n(React - Login.jsx)" as FE
+participant "AuthController" as AC
+participant "AuthService" as AS
+database "MongoDB Atlas\n(alunos, professores,\nsecretarias)" as DB
+participant "Usuario" as USR
+participant "TokenService" as TS
+
+U -> FE : informa usuário e senha
+FE -> AC : POST /api/auth/login {login, senha}
+AC -> AS : autenticar(login, senha)
+AS -> DB : findByLogin(login)\n(alunos -> professores -> secretarias)
+DB --> AS : usuário (com hash BCrypt da senha)
+
+alt usuário encontrado
+  AS -> USR : validarSenha(senha, passwordEncoder)
+  USR --> AS : true / false
+end
+
+alt login e senha corretos
+  AS -> TS : gerarToken(usuario)
+  TS --> AS : JWT assinado (id, nome, login, perfil, expiração 8h)
+  AS --> AC : LoginResponse(token, usuario)
+  AC --> FE : 200 OK {token, usuario}
+  FE -> FE : salva token no localStorage
+  FE --> U : abre a página do perfil\n(/aluno, /professor ou /secretaria)
+else usuário inexistente ou senha incorreta
+  AS --> AC : CredenciaisInvalidasException
+  AC --> FE : 401 {"erro": "Usuário ou senha inválidos"}
+  FE --> U : exibe mensagem de erro
+end
+
+== Requisições seguintes ==
+FE -> AC : GET /api/... \nAuthorization: Bearer <token>
+note right of AC
+  O Spring Security valida a assinatura e a
+  validade do token e confere o perfil
+  (ex.: /api/secretaria/** exige SECRETARIA).
+  Token inválido -> 401, perfil errado -> 403.
+end note
+@enduml

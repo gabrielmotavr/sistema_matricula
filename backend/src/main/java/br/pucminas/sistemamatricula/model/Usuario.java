@@ -1,8 +1,10 @@
 package br.pucminas.sistemamatricula.model;
 
 import br.pucminas.sistemamatricula.model.enums.Perfil;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
  * Superclasse de todos os usuários do sistema (Aluno, Professor e Secretaria).
@@ -15,6 +17,7 @@ public abstract class Usuario {
     private String nome;
     @Indexed(unique = true)
     private String login;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
 
     protected Usuario() {
@@ -29,9 +32,16 @@ public abstract class Usuario {
     /** Cada subclasse informa o seu perfil de acesso. */
     public abstract Perfil getPerfil();
 
-    /** Verifica se a senha informada no login confere com a senha do usuário. */
-    public boolean validarSenha(String senhaInformada) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+    /**
+     * Verifica se a senha informada no login confere com a senha do usuário.
+     * A senha é armazenada criptografada (hash BCrypt), por isso a comparação
+     * é feita pelo PasswordEncoder e não com equals.
+     */
+    public boolean validarSenha(String senhaInformada, PasswordEncoder encoder) {
+        if (senhaInformada == null || senha == null) {
+            return false;
+        }
+        return encoder.matches(senhaInformada, senha);
     }
 
     public String getId() { return id; }
