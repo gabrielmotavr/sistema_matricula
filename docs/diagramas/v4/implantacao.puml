@@ -1,0 +1,40 @@
+@startuml implantacao
+!pragma layout smetana
+title Sistema de Matrículas - Diagrama de Implantação (v4)
+skinparam node {
+  BackgroundColor #EEF4FB
+  BorderColor #2C5282
+}
+
+node "Computador do usuário" as PC {
+  node "Navegador web" as Browser {
+    artifact "SPA React\n(index.html + bundle JS/CSS)" as SPA
+  }
+}
+
+node "Servidor do front-end" as FrontSrv {
+  node "Vite dev server :5173\n(desenvolvimento)\nou hospedagem estática\n(produção: frontend/dist)" as Vite
+}
+
+node "Servidor da aplicação" as AppSrv {
+  node "JVM - Java 25" as JVM {
+    artifact "sistema-matricula-0.0.1-SNAPSHOT.jar\n(Spring Boot 4, Tomcat embutido :8080)" as Jar
+  }
+}
+
+cloud "MongoDB Atlas (nuvem)" as Atlas {
+  database "Cluster M0\nbanco: sistema_matricula" as Cluster
+}
+
+Browser --> Vite : HTTP - baixa a SPA
+SPA --> Vite : /api/** (proxy em desenvolvimento)
+Vite --> Jar : HTTP :8080 /api/**
+SPA ..> Jar : HTTPS /api/** (produção, VITE_API_URL)
+Jar --> Cluster : mongodb+srv (TLS :27017)\nMONGODB_URI
+
+note bottom of Jar
+  Variáveis de ambiente:
+  MONGODB_URI, JWT_SECRET,
+  CORS_ORIGENS, SERVER_PORT
+end note
+@enduml

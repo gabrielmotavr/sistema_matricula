@@ -1,0 +1,62 @@
+@startuml arquitetura
+!pragma layout smetana
+title Sistema de Matrículas - Diagrama de Arquitetura (Componentes) (v4)
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #EEF4FB
+  BorderColor #2C5282
+}
+skinparam package {
+  BorderColor #2C5282
+}
+
+actor "Aluno / Professor /\nSecretaria" as Usuario
+
+package "Front-end (React 19 + Vite) - SPA no navegador" as FE {
+  component "pages\n(Login, AlunoPage,\nProfessorPage, SecretariaPage)" as Pages
+  component "components\n(Layout, RotaProtegida,\nCrudSecao, Mensagem)" as Comps
+  component "contexts\n(AuthContext: usuário logado)" as Ctx
+  component "services/api.js\n(fetch + token JWT)" as ApiJs
+}
+
+package "Back-end (Spring Boot 4 + Java 25) - API REST" as BE {
+  component "security\n(SecurityConfig: filtro JWT,\nperfis, CORS, BCrypt)" as Sec
+  component "controller\n(Auth, Aluno, Professor,\nSecretariaCadastro, SecretariaMatricula)" as Ctrl
+  component "dto\n(Request / Response)" as Dto
+  component "service\n(regras e casos de uso)" as Svc
+  component "model\n(entidades de domínio\ncom regras RN03-RN09)" as Model
+  component "repository\n(Spring Data MongoDB)" as Repo
+  interface "SistemaCobranca" as ISC
+  component "SistemaCobrancaSimulado" as SCS
+  component "exception\n(GlobalExceptionHandler)" as Exc
+}
+
+database "MongoDB Atlas\n(alunos, professores, secretarias,\ncursos, disciplinas, curriculos,\nperiodos_matricula, matriculas,\ncobrancas)" as DB
+
+cloud "Sistema de Cobranças\n(externo - simulado)" as Ext
+
+Usuario --> Pages : usa
+Pages --> Comps
+Pages --> Ctx
+Pages --> ApiJs
+Ctx --> ApiJs
+
+ApiJs --> Sec : HTTP/JSON\nAuthorization: Bearer <JWT>
+Sec --> Ctrl : requisição autenticada\ne autorizada por perfil
+Ctrl ..> Dto
+Ctrl --> Svc
+Svc --> Model
+Svc --> Repo
+Svc --> ISC : notifica
+SCS ..> ISC : implementa
+SCS --> Repo
+SCS ..> Ext : (integração real\nsubstituiria aqui)
+Repo --> DB : MongoDB Driver\n(mongodb+srv, TLS)
+Ctrl ..> Exc : erros -> {"erro": "..."}
+
+note right of Svc
+  Camadas: Controller -> Service -> Repository
+  Controllers não acessam regras diretamente;
+  as regras ficam no Model e nos Services.
+end note
+@enduml

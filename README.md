@@ -22,8 +22,9 @@
 
 ## 🚧 Status do Projeto
 
-[![Versão](https://img.shields.io/badge/Versão-v0.4.0-blue?style=for-the-badge)](https://github.com/gabrielmotavr/sistema_matricula)
-![Status](https://img.shields.io/badge/Status-Em_desenvolvimento-yellow?style=for-the-badge)
+[![Versão](https://img.shields.io/badge/Versão-v1.0.0-blue?style=for-the-badge)](https://github.com/gabrielmotavr/sistema_matricula)
+![Status](https://img.shields.io/badge/Status-Concluído-brightgreen?style=for-the-badge)
+![Testes](https://img.shields.io/badge/Testes-47_passando-brightgreen?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-25-007ec6?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.x-007ec6?style=for-the-badge&logo=springboot&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-3.9-007ec6?style=for-the-badge&logo=apachemaven&logoColor=white)
@@ -37,7 +38,7 @@
 | 2 | **Projeto Estrutural:** Diagrama de Classes + projeto Spring Boot (classes, atributos e stubs) | ✅ |
 | 3 | **Autenticação:** login para alunos, professores e secretaria | ✅ |
 | 4 | **Protótipo:** funcionalidades com React + Vite e MongoDB Atlas | ✅ |
-| 5 | **Correção dos diagramas** conforme feedback | ⏳ |
+| 5 | **Correção dos diagramas:** revisão dos modelos x código (v4), arquitetura e implantação | ✅ |
 
 ---
 
@@ -60,15 +61,21 @@
   - [Fluxos principais](#fluxos-principais)
   - [Endpoints da API](#endpoints-da-api)
   - [Roteiro de demonstração](#roteiro-de-demonstração)
+- [Arquitetura](#-arquitetura)
+  - [Diagrama de Arquitetura](#diagrama-de-arquitetura)
+  - [Diagrama de Implantação](#diagrama-de-implantação)
+  - [Decisões e limitações](#decisões-e-limitações)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
 - [Instalação e Execução](#-instalação-e-execução)
   - [Pré-requisitos](#pré-requisitos)
   - [Configurando o MongoDB Atlas](#-configurando-o-mongodb-atlas)
   - [Variáveis de Ambiente](#-variáveis-de-ambiente)
   - [Como Executar a Aplicação](#-como-executar-a-aplicação)
+- [Deploy](#-deploy)
 - [Testes](#-testes)
 - [Estrutura de Pastas](#-estrutura-de-pastas)
 - [Histórico dos Modelos UML](#-histórico-dos-modelos-uml)
+  - [Evolução dos modelos: inicial x final](#evolução-dos-modelos-inicial-x-final)
 - [Autores](#-autores)
 - [Agradecimentos](#-agradecimentos)
 - [Licença](#-licença)
@@ -95,7 +102,7 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 - 📝 **Matrícula (Aluno):** até 4 disciplinas obrigatórias (1ª opção) e 2 optativas (alternativas), com cancelamento durante o período.
 - ✅ **Ativação de disciplinas:** ao encerrar o período, disciplinas com pelo menos 3 alunos ficam ativas; as demais são canceladas.
 - 🚫 **Limite de vagas:** disciplinas com 60 alunos têm as inscrições encerradas.
-- 💰 **Integração com cobranças:** o sistema de cobranças é notificado quando o aluno se matricula.
+- 💰 **Integração com cobranças:** o sistema de cobranças é notificado quando o aluno se matricula ou cancela, e a secretaria consulta as cobranças do semestre.
 - 👨‍🏫 **Consulta do professor:** lista de alunos matriculados em cada disciplina.
 
 ---
@@ -105,10 +112,10 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 ### Diagrama de Casos de Uso
 
 <p align="center">
-  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v1/caso-de-uso.puml" alt="Diagrama de Casos de Uso">
+  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v4/caso-de-uso.puml" alt="Diagrama de Casos de Uso">
 </p>
 
-> Fonte do diagrama: [`docs/diagramas/v1/caso-de-uso.puml`](docs/diagramas/v1/caso-de-uso.puml) (PlantUML).
+> Fonte do diagrama (versão atual): [`docs/diagramas/v4/caso-de-uso.puml`](docs/diagramas/v4/caso-de-uso.puml) (PlantUML). A versão inicial está em [`v1/caso-de-uso.puml`](docs/diagramas/v1/caso-de-uso.puml).
 
 **Atores**
 
@@ -117,7 +124,7 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 | **Usuário** | Ator genérico. Todo usuário possui login e senha. Aluno, Professor e Secretaria herdam dele. |
 | **Aluno** | Consulta disciplinas, se matricula e cancela matrículas durante o período de matrículas. |
 | **Professor** | Consulta os alunos matriculados nas disciplinas que leciona. |
-| **Secretaria** | Mantém cursos, disciplinas, professores e alunos, gera o currículo e controla o período de matrículas. |
+| **Secretaria** | Mantém cursos, disciplinas, professores e alunos, gera o currículo, controla o período de matrículas e consulta as cobranças. |
 | **Sistema de Cobranças** | Sistema externo, notificado quando o aluno se matricula, para cobrar as disciplinas do semestre. |
 
 **Casos de uso**
@@ -128,7 +135,7 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 | UC02 | Consultar Disciplinas Disponíveis | Aluno |
 | UC03 | Matricular-se em Disciplina | Aluno |
 | UC04 | Cancelar Matrícula | Aluno |
-| UC05 | Consultar Minhas Matrículas | Aluno |
+| UC05 | Consultar Minhas Matrículas e Valor do Semestre | Aluno |
 | UC06 | Notificar Sistema de Cobranças (`<<include>>` de UC03 e UC04) | Sistema de Cobranças |
 | UC07 | Consultar Alunos Matriculados por Disciplina | Professor |
 | UC08 | Manter Cursos | Secretaria |
@@ -138,7 +145,8 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 | UC12 | Gerar Currículo do Semestre | Secretaria |
 | UC13 | Abrir Período de Matrículas | Secretaria |
 | UC14 | Encerrar Período de Matrículas | Secretaria |
-| UC15 | Ativar / Cancelar Disciplinas (`<<include>>` de UC14) | Secretaria |
+| UC15 | Ativar / Cancelar Disciplinas (`<<include>>` de UC14; inclui UC06 para recalcular cobranças) | Secretaria |
+| UC16 | Consultar Cobranças do Semestre *(incluído na v4)* | Secretaria |
 
 ### Regras de Negócio
 
@@ -289,6 +297,16 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 - Disciplinas com 3 ou mais alunos ficam **ativas**.
 - Disciplinas com menos de 3 alunos ficam **canceladas**, e as matrículas nelas também são canceladas.
 - Depois de encerrado, o período não aceita novas matrículas nem cancelamentos.
+- Os alunos que tiveram disciplinas canceladas têm a cobrança recalculada.
+
+**HU15 - Consultar cobranças do semestre** *(UC16, incluída na v4)*
+> **Como** secretaria,
+> **quero** ver as cobranças enviadas ao sistema de cobranças em cada semestre,
+> **para** conferir o valor que cada aluno vai pagar.
+
+*Critérios de aceitação:*
+- Para cada aluno aparecem as disciplinas, o valor total e a data da última notificação.
+- Aparece o total do semestre.
 
 ---
 
@@ -437,10 +455,62 @@ Todas as rotas, exceto o login, exigem o cabeçalho `Authorization: Bearer <toke
 
 ### Roteiro de demonstração
 
-1. Entre como **`gabriel`**: matricule-se em 4 disciplinas obrigatórias e veja o botão "Obrigatória" ser bloqueado na 5ª; faça 2 optativas; veja o valor do semestre subir a cada matrícula; cancele uma matrícula.
+1. Entre como **`gabriel`**: matricule-se como obrigatória em **ES101, ES102, ES104 e ES106** e veja o botão "Obrigatória" ser bloqueado; matricule-se como optativa em **ES107 e CC201**; veja o valor do semestre subir a cada matrícula; cancele **CC201**.
 2. Entre como **`joaopaulo`**: abra **ES101** e veja a lista de alunos matriculados.
-3. Entre como **`secretaria`**: na aba **Cobranças**, veja as notificações; na aba **Período de matrículas**, veja a previsão de cada disciplina e clique em **Encerrar período**. As disciplinas com menos de 3 alunos ficam **canceladas**, e as cobranças são recalculadas.
-4. Ainda como secretaria: cadastre uma disciplina, gere o currículo de **2027/2** e abra um novo período para esse semestre.
+3. Entre como **`secretaria`**: na aba **Cobranças**, veja as notificações; na aba **Período de matrículas**, veja a previsão de cada disciplina e clique em **Encerrar período**. ES101 e ES102 ficam **ativas**, as demais ficam **canceladas**, e as cobranças são recalculadas.
+4. Volte como **`gabriel`**: as matrículas em disciplinas canceladas aparecem como canceladas e o valor caiu para ES101 + ES102.
+5. Como **`secretaria`**: cadastre uma disciplina, gere o currículo de **2027/2** e abra um novo período para esse semestre.
+
+> O roteiro completo da apresentação, com as perguntas prováveis, está em [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md).
+
+### Demonstração
+
+> 📸 As capturas de tela das telas principais (login, aluno, professor e secretaria) ficam em [`docs/imagens`](docs/imagens).
+
+---
+
+## 🏗 Arquitetura
+
+O sistema é uma aplicação **cliente-servidor** em três partes: uma **SPA em React** no navegador, uma **API REST em Spring Boot** e o banco **MongoDB Atlas** na nuvem. O back-end segue a **arquitetura em camadas** (MVC sem views, pois a interface é o React):
+
+| Camada | Pacote | Responsabilidade |
+| :--- | :--- | :--- |
+| Segurança | `security` | Filtro do Spring Security: valida o token JWT, aplica as permissões por perfil, CORS e BCrypt. |
+| Controle | `controller` | Recebe as requisições HTTP, valida os dados de entrada (`@Valid`) e chama os serviços. Não contém regras de negócio. |
+| Transferência | `dto` | Objetos de entrada e saída da API (records); nunca expõem a senha. |
+| Serviço | `service` | Casos de uso: coordena entidades e repositórios e notifica o sistema de cobranças. |
+| Domínio | `model` | Entidades com as regras de negócio (RN03 a RN09) em métodos próprios. |
+| Persistência | `repository` | Interfaces Spring Data MongoDB; consultas geradas a partir do nome dos métodos. |
+| Erros | `exception` | `GlobalExceptionHandler` converte exceções em respostas `{"erro": "..."}` com o status HTTP correto. |
+
+**Padrões utilizados:** *Layered Architecture*, *Repository* (Spring Data), *Service Layer*, *DTO*, *Dependency Injection* (construtores), *Strategy/Adapter* para o sistema de cobranças (interface `SistemaCobranca` com a implementação `SistemaCobrancaSimulado`) e *Rich Domain Model* (regras nas entidades).
+
+### Diagrama de Arquitetura
+
+<p align="center">
+  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v4/arquitetura.puml" alt="Diagrama de Arquitetura (Componentes)">
+</p>
+
+> Fonte do diagrama: [`docs/diagramas/v4/arquitetura.puml`](docs/diagramas/v4/arquitetura.puml) (PlantUML).
+
+### Diagrama de Implantação
+
+<p align="center">
+  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v4/implantacao.puml" alt="Diagrama de Implantação">
+</p>
+
+> Fonte do diagrama: [`docs/diagramas/v4/implantacao.puml`](docs/diagramas/v4/implantacao.puml) (PlantUML).
+
+### Decisões e limitações
+
+| Decisão | Motivo | Limitação / trade-off |
+| :--- | :--- | :--- |
+| Associações guardadas como **ids** no MongoDB | Cada coleção é consultada de forma independente; o número de alunos é contado nas matrículas, sem dado duplicado. | Exige mais de uma consulta para montar telas (ex.: nome do professor). |
+| **JWT** sem sessão no servidor | API stateless, simples de escalar e de consumir pelo React. | O token fica no `localStorage` e só expira após 8h (não há logout no servidor). |
+| `SistemaCobranca` como **interface** | Isola o sistema externo; uma integração real substitui só a implementação. | A implementação atual é **simulada** (grava a cobrança no banco). |
+| Situação (`status`) guardada na **disciplina** | Simples para o protótipo: o status vale para o semestre do período atual e é reiniciado ao abrir um novo período. | O histórico da situação de semestres antigos não é guardado na disciplina. |
+| Verificação das 60 vagas antes de salvar | Regra simples e testável no domínio (`inscricoesAbertas`). | Em acessos **simultâneos** à última vaga, dois alunos poderiam passar; em produção, usar uma operação atômica no MongoDB. |
+| Dados de exemplo automáticos (`DataInitializer`) | Facilita testar e apresentar. | Só roda com o banco vazio; desligue com `SEED_ENABLED=false` em produção. |
 
 ---
 
@@ -532,6 +602,35 @@ npm run dev
 
 ---
 
+## 🚀 Deploy
+
+1. **Build dos dois artefatos:**
+
+```bash
+# Front-end: gera arquivos estáticos em frontend/dist
+cd frontend
+npm run build
+
+# Back-end: gera o JAR executável em backend/target
+cd ../backend
+./mvnw clean package
+```
+
+2. **Variáveis de produção:** no servidor do back-end, defina `MONGODB_URI`, `JWT_SECRET` (forte, com 32+ caracteres), `CORS_ORIGENS` (URL pública do front-end) e `SEED_ENABLED=false`. No front-end, defina `VITE_API_URL` com a URL pública da API **antes** do `npm run build`.
+
+3. **Execução:**
+
+```bash
+# API Spring Boot
+java -jar backend/target/sistema-matricula-0.0.1-SNAPSHOT.jar
+
+# Front-end: sirva a pasta dist em qualquer hospedagem estática (Vercel, Netlify, Nginx...)
+# ou, para testar localmente:
+npx serve -s frontend/dist
+```
+
+---
+
 ## 🧪 Testes
 
 ### Back-end
@@ -568,18 +667,26 @@ npm run build
 ```
 .
 ├── README.md                         # 📘 Documentação principal do projeto.
+├── LICENSE                           # ⚖️ Licença MIT.
+├── template_README.md                # 📄 Template de README fornecido pelo professor.
 ├── docs/
-│   └── diagramas/                    # 📐 Modelos UML (PlantUML), uma pasta por versão.
-│       ├── v1/                       # Versão inicial (análise + projeto estrutural).
-│       │   ├── caso-de-uso.puml
-│       │   └── diagrama-de-classes.puml
-│       ├── v2/                       # Autenticação.
-│       │   ├── diagrama-de-classes.puml
-│       │   └── sequencia-login.puml
-│       └── v3/                       # Protótipo.
-│           ├── diagrama-de-classes.puml
-│           ├── sequencia-matricula.puml
-│           └── sequencia-encerrar-periodo.puml
+│   ├── diagramas/                    # 📐 Modelos UML (PlantUML), uma pasta por versão.
+│   │   ├── v1/                       # Versão inicial (análise + projeto estrutural).
+│   │   │   ├── caso-de-uso.puml
+│   │   │   └── diagrama-de-classes.puml
+│   │   ├── v2/                       # Autenticação.
+│   │   │   ├── diagrama-de-classes.puml
+│   │   │   └── sequencia-login.puml
+│   │   ├── v3/                       # Protótipo.
+│   │   │   ├── diagrama-de-classes.puml
+│   │   │   ├── sequencia-matricula.puml
+│   │   │   └── sequencia-encerrar-periodo.puml
+│   │   └── v4/                       # Revisão final.
+│   │       ├── caso-de-uso.puml
+│   │       ├── arquitetura.puml
+│   │       └── implantacao.puml
+│   ├── imagens/                      # 📸 Capturas de tela.
+│   └── roteiro-apresentacao.md       # 🎤 Roteiro da apresentação final.
 │
 ├── frontend/                         # ⚛️ Aplicação React + Vite
 │   ├── .env.example                  # 🧩 Variáveis de ambiente do front-end.
@@ -627,6 +734,22 @@ Todas as versões dos modelos ficam guardadas em [`docs/diagramas`](docs/diagram
 | v1 | [Casos de Uso](docs/diagramas/v1/caso-de-uso.puml), [Classes](docs/diagramas/v1/diagrama-de-classes.puml) | Modelo de análise e projeto estrutural iniciais. |
 | v2 | [Classes](docs/diagramas/v2/diagrama-de-classes.puml), [Sequência do Login](docs/diagramas/v2/sequencia-login.puml) | Autenticação: `Usuario.validarSenha` passou a receber o `PasswordEncoder` (a senha agora é um hash BCrypt), nova classe `AuthService` e diagrama de sequência do login. |
 | v3 | [Classes](docs/diagramas/v3/diagrama-de-classes.puml), [Sequência da Matrícula](docs/diagramas/v3/sequencia-matricula.puml), [Sequência do Encerramento](docs/diagramas/v3/sequencia-encerrar-periodo.puml) | Protótipo: novos serviços de cadastro (`CursoService`, `DisciplinaService`, `CadastroUsuarioService`, `CurriculoService`); `SistemaCobranca` ganhou consultas (`consultarDoAluno`, `listarPorSemestre`); `PeriodoMatriculaService` ganhou `buscarPeriodoAtual`, `estaAbertoHoje` e `listarPeriodos` e passou a notificar a cobrança ao cancelar disciplinas; `Aluno.limite(tipo)`; multiplicidade `Cobranca → Disciplina` corrigida para `0..6` (a cobrança pode ficar sem disciplinas após cancelamentos). |
+| v4 | [Casos de Uso](docs/diagramas/v4/caso-de-uso.puml), [Arquitetura](docs/diagramas/v4/arquitetura.puml), [Implantação](docs/diagramas/v4/implantacao.puml) | Revisão final dos modelos x código: novo **UC16 - Consultar Cobranças do Semestre** (surgiu no protótipo), UC05 passou a incluir o valor do semestre, UC15 passou a incluir UC06 (recalcular cobranças); novos diagramas de **arquitetura** (componentes) e **implantação**. O diagrama de classes vigente continua sendo o **v3**. |
+
+> **Versões vigentes:** Casos de Uso **v4** · Classes **v3** · Sequências **v2** (login) e **v3** (matrícula e encerramento) · Arquitetura e Implantação **v4**.
+
+### Evolução dos modelos: inicial x final
+
+| Aspecto | Modelo inicial (v1) | Modelo final | Por que mudou |
+| :--- | :--- | :--- | :--- |
+| Validação de senha | `validarSenha(senha)` | `validarSenha(senha, encoder)` | A senha passou a ser guardada como hash BCrypt, que não pode ser comparado com `equals`. |
+| Autenticação | Não modelada | `AuthService` + `TokenService` + `SecurityConfig` (JWT) | O login com perfil é exigido para todos os usuários; o token identifica o aluno em cada requisição. |
+| Serviços | `MatriculaService`, `PeriodoMatriculaService`, `ProfessorService` | + `CursoService`, `DisciplinaService`, `CadastroUsuarioService`, `CurriculoService` | Os casos de uso "Manter..." (UC08 a UC12) precisaram de serviços próprios com validações (login único, código único, exclusões bloqueadas). |
+| Sistema de cobranças | Só `notificar` | + `consultarDoAluno` e `listarPorSemestre` | O aluno precisa ver o valor do semestre, e a secretaria as cobranças (UC16). |
+| Encerramento do período | Só ativa/cancela disciplinas | Também cancela as matrículas das disciplinas canceladas e recalcula as cobranças | Sem isso, o aluno continuaria sendo cobrado por uma disciplina que não vai acontecer. |
+| Multiplicidade `Cobranca → Disciplina` | `1..6` | `0..6` | Após cancelamentos, a cobrança pode ficar sem disciplinas. |
+| Casos de uso | 15 | 16 (UC16 - Consultar Cobranças) | Funcionalidade identificada durante o protótipo. |
+| Arquitetura | Não documentada | Diagramas de componentes e de implantação | Documentar as camadas e a infraestrutura (React, Spring Boot, MongoDB Atlas). |
 
 ---
 
@@ -647,6 +770,6 @@ Todas as versões dos modelos ficam guardadas em [`docs/diagramas`](docs/diagram
 
 ## 📄 Licença
 
-Este projeto é distribuído sob a **Licença MIT**.
+Este projeto é distribuído sob a **[Licença MIT](LICENSE)**.
 
 ---
