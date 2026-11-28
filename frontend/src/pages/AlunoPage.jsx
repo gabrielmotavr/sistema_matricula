@@ -128,7 +128,7 @@ export default function AlunoPage() {
                   <th>Professor</th>
                   <th>Tipo</th>
                   <th>Matrícula</th>
-                  <th>Disciplina</th>
+                  <th>Situação da disciplina</th>
                   <th className="col-acoes">Ações</th>
                 </tr>
               </thead>

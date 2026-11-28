@@ -61,6 +61,7 @@
   - [Fluxos principais](#fluxos-principais)
   - [Endpoints da API](#endpoints-da-api)
   - [Roteiro de demonstração](#roteiro-de-demonstração)
+  - [Demonstração](#demonstração)
 - [Arquitetura](#-arquitetura)
   - [Diagrama de Arquitetura](#diagrama-de-arquitetura)
   - [Diagrama de Implantação](#diagrama-de-implantação)
@@ -465,7 +466,22 @@ Todas as rotas, exceto o login, exigem o cabeçalho `Authorization: Bearer <toke
 
 ### Demonstração
 
-> 📸 As capturas de tela das telas principais (login, aluno, professor e secretaria) ficam em [`docs/imagens`](docs/imagens).
+Capturas de tela do protótipo rodando com o MongoDB Atlas (imagens em [`docs/images`](docs/images)).
+
+| Tela | Captura de Tela |
+| :---: | :---: |
+| **Login (UC01)** | **Área do Aluno (UC02 a UC05)** |
+| <img src="docs/images/login.png" alt="Tela de login" width="420px"> | <img src="docs/images/aluno.png" alt="Área do aluno com matrículas, contadores e valor do semestre" width="420px"> |
+| **Área do Professor (UC07)** | **Secretaria - Período de matrículas (UC13 a UC15)** |
+| <img src="docs/images/professor.png" alt="Área do professor com a lista de alunos de ES101" width="420px"> | <img src="docs/images/secretaria-periodo.png" alt="Secretaria: período atual e acompanhamento das disciplinas" width="420px"> |
+| **Secretaria - Cobranças (UC16)** | |
+| <img src="docs/images/secretaria-cobrancas.png" alt="Secretaria: cobranças enviadas ao sistema de cobranças" width="420px"> | |
+
+**O que as telas mostram:**
+- **Aluno:** faixa de período aberto, mensagem "O sistema de cobranças foi notificado" após a matrícula (RN07), contadores **3/4 obrigatórias** e **1/2 optativas** (RN03), valor do semestre e vagas ocupadas de cada disciplina (RN05).
+- **Professor:** as disciplinas de João Paulo com a quantidade de alunos e a lista dos 5 alunos matriculados em ES101 (UC07).
+- **Secretaria - Período:** a coluna **"Previsão ao encerrar"** aplica a RN06 antes do encerramento (ES101, ES102 e ES103 com 3 ou mais alunos "Serão ativadas"; as demais "Serão canceladas").
+- **Secretaria - Cobranças:** as notificações recebidas pelo sistema de cobranças, com o valor de cada aluno e o total do semestre.
 
 ---
 
@@ -685,7 +701,7 @@ npm run build
 │   │       ├── caso-de-uso.puml
 │   │       ├── arquitetura.puml
 │   │       └── implantacao.puml
-│   ├── imagens/                      # 📸 Capturas de tela.
+│   ├── images/                       # 📸 Capturas de tela do protótipo.
 │   └── roteiro-apresentacao.md       # 🎤 Roteiro da apresentação final.
 │
 ├── frontend/                         # ⚛️ Aplicação React + Vite
