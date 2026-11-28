@@ -1,0 +1,76 @@
+@startuml caso-de-uso
+!pragma layout smetana
+title Sistema de Matrículas - Diagrama de Casos de Uso (v1)
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #EEF4FB
+  BorderColor #2C5282
+}
+
+actor "Usuário" as Usuario
+actor "Aluno" as Aluno
+actor "Professor" as Professor
+actor "Secretaria" as Secretaria
+actor "Sistema de\nCobranças" as Cobranca <<sistema externo>>
+
+Aluno -up-|> Usuario
+Professor -up-|> Usuario
+Secretaria -up-|> Usuario
+
+rectangle "Sistema de Matrículas" {
+  usecase "UC01 - Realizar Login" as UC01
+
+  usecase "UC02 - Consultar Disciplinas\nDisponíveis" as UC02
+  usecase "UC03 - Matricular-se em\nDisciplina" as UC03
+  usecase "UC04 - Cancelar Matrícula" as UC04
+  usecase "UC05 - Consultar Minhas\nMatrículas" as UC05
+  usecase "UC06 - Notificar Sistema\nde Cobranças" as UC06
+
+  usecase "UC07 - Consultar Alunos\nMatriculados por Disciplina" as UC07
+
+  usecase "UC08 - Manter Cursos" as UC08
+  usecase "UC09 - Manter Disciplinas" as UC09
+  usecase "UC10 - Manter Professores" as UC10
+  usecase "UC11 - Manter Alunos" as UC11
+  usecase "UC12 - Gerar Currículo\ndo Semestre" as UC12
+  usecase "UC13 - Abrir Período\nde Matrículas" as UC13
+  usecase "UC14 - Encerrar Período\nde Matrículas" as UC14
+  usecase "UC15 - Ativar / Cancelar\nDisciplinas" as UC15
+}
+
+Usuario --> UC01
+
+Aluno --> UC02
+Aluno --> UC03
+Aluno --> UC04
+Aluno --> UC05
+
+Professor --> UC07
+
+Secretaria --> UC08
+Secretaria --> UC09
+Secretaria --> UC10
+Secretaria --> UC11
+Secretaria --> UC12
+Secretaria --> UC13
+Secretaria --> UC14
+
+UC03 ..> UC06 : <<include>>
+UC04 ..> UC06 : <<include>>
+UC14 ..> UC15 : <<include>>
+UC06 --> Cobranca
+
+note right of UC03
+  Máx. 4 obrigatórias + 2 optativas.
+  Somente durante período aberto.
+  Disciplina com 60 alunos
+  tem inscrições encerradas.
+end note
+
+note right of UC15
+  Disciplina com >= 3 alunos: ATIVA
+  Disciplina com < 3 alunos: CANCELADA
+end note
+@enduml
