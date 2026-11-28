@@ -27,7 +27,7 @@ public class Curriculo {
 
     /** RN09: o aluno só pode se matricular em disciplinas do currículo do semestre. */
     public boolean contemDisciplina(String disciplinaId) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        return disciplinaIds != null && disciplinaIds.contains(disciplinaId);
     }
 
     public String getId() { return id; }

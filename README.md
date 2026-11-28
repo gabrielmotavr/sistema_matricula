@@ -22,7 +22,7 @@
 
 ## 🚧 Status do Projeto
 
-[![Versão](https://img.shields.io/badge/Versão-v0.3.0-blue?style=for-the-badge)](https://github.com/gabrielmotavr/sistema_matricula)
+[![Versão](https://img.shields.io/badge/Versão-v0.4.0-blue?style=for-the-badge)](https://github.com/gabrielmotavr/sistema_matricula)
 ![Status](https://img.shields.io/badge/Status-Em_desenvolvimento-yellow?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-25-007ec6?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.x-007ec6?style=for-the-badge&logo=springboot&logoColor=white)
@@ -36,7 +36,7 @@
 | 1 | **Modelo de Análise:** Diagrama de Casos de Uso + Histórias de Usuário | ✅ |
 | 2 | **Projeto Estrutural:** Diagrama de Classes + projeto Spring Boot (classes, atributos e stubs) | ✅ |
 | 3 | **Autenticação:** login para alunos, professores e secretaria | ✅ |
-| 4 | **Protótipo:** funcionalidades com React + Vite e MongoDB Atlas | ⏳ |
+| 4 | **Protótipo:** funcionalidades com React + Vite e MongoDB Atlas | ✅ |
 | 5 | **Correção dos diagramas** conforme feedback | ⏳ |
 
 ---
@@ -51,9 +51,15 @@
 - [Projeto Estrutural](#-projeto-estrutural)
   - [Diagrama de Classes](#diagrama-de-classes)
   - [Rastreabilidade: modelo x código](#rastreabilidade-modelo-x-código)
+  - [Rastreabilidade: regras de negócio x código x testes](#rastreabilidade-regras-de-negócio-x-código-x-testes)
 - [Autenticação](#-autenticação)
   - [Fluxo de Login](#fluxo-de-login)
   - [Usuários de teste](#usuários-de-teste)
+- [Protótipo](#-protótipo)
+  - [Funcionalidades por perfil](#funcionalidades-por-perfil)
+  - [Fluxos principais](#fluxos-principais)
+  - [Endpoints da API](#endpoints-da-api)
+  - [Roteiro de demonstração](#roteiro-de-demonstração)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
 - [Instalação e Execução](#-instalação-e-execução)
   - [Pré-requisitos](#pré-requisitos)
@@ -291,10 +297,10 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 ### Diagrama de Classes
 
 <p align="center">
-  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v2/diagrama-de-classes.puml" alt="Diagrama de Classes">
+  <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v3/diagrama-de-classes.puml" alt="Diagrama de Classes">
 </p>
 
-> Fonte do diagrama (versão atual): [`docs/diagramas/v2/diagrama-de-classes.puml`](docs/diagramas/v2/diagrama-de-classes.puml) (PlantUML). Versões anteriores no [Histórico dos Modelos UML](#-histórico-dos-modelos-uml).
+> Fonte do diagrama (versão atual): [`docs/diagramas/v3/diagrama-de-classes.puml`](docs/diagramas/v3/diagrama-de-classes.puml) (PlantUML). Versões anteriores no [Histórico dos Modelos UML](#-histórico-dos-modelos-uml).
 
 **Decisões de modelagem**
 
@@ -302,7 +308,8 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 - **Regras no domínio:** os limites do enunciado viraram constantes nas classes (`Aluno.MAX_OBRIGATORIAS = 4`, `Aluno.MAX_OPTATIVAS = 2`, `Disciplina.MAX_ALUNOS = 60`, `Disciplina.MIN_ALUNOS = 3`). Os métodos que validam essas regras ficam nas próprias entidades.
 - **Referências por id:** como o banco é o MongoDB (orientado a documentos), as associações são guardadas como ids (`cursoId`, `professorId`, `disciplinaIds`...) em vez de objetos aninhados. Assim cada coleção pode ser consultada de forma independente.
 - **Sistema de cobranças como interface:** `SistemaCobranca` representa o sistema externo. A implementação `SistemaCobrancaSimulado` grava a cobrança no banco e pode ser trocada por uma integração real sem alterar quem a usa.
-- **Camada de serviço:** os casos de uso que envolvem várias entidades (matricular, encerrar período, listar alunos do professor) ficam em `MatriculaService`, `PeriodoMatriculaService` e `ProfessorService`.
+- **Camada de serviço:** os casos de uso que envolvem várias entidades (matricular, encerrar período, listar alunos do professor) ficam em `MatriculaService`, `PeriodoMatriculaService` e `ProfessorService`. Os cadastros da secretaria ficam em `CursoService`, `DisciplinaService`, `CadastroUsuarioService` e `CurriculoService`.
+- **Contagem em vez de lista de alunos:** a disciplina não guarda a lista de alunos; o número de matriculados é contado na coleção `matriculas` (`countByDisciplinaIdAndSemestreAndStatus`). Assim não há dois lugares com a mesma informação para manter sincronizados.
 
 ### Rastreabilidade: modelo x código
 
@@ -311,11 +318,22 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 | `Usuario`, `Aluno`, `Professor`, `Secretaria` | [`backend/src/main/java/.../model`](backend/src/main/java/br/pucminas/sistemamatricula/model) |
 | `Curso`, `Disciplina`, `Curriculo`, `PeriodoMatricula`, `Matricula`, `Cobranca` | [`backend/src/main/java/.../model`](backend/src/main/java/br/pucminas/sistemamatricula/model) |
 | `Perfil`, `TipoMatricula`, `StatusMatricula`, `StatusDisciplina` | [`backend/src/main/java/.../model/enums`](backend/src/main/java/br/pucminas/sistemamatricula/model/enums) |
-| `AuthService`, `SistemaCobranca`, `SistemaCobrancaSimulado`, `MatriculaService`, `PeriodoMatriculaService`, `ProfessorService` | [`backend/src/main/java/.../service`](backend/src/main/java/br/pucminas/sistemamatricula/service) |
+| `AuthService`, `SistemaCobranca`, `SistemaCobrancaSimulado`, `MatriculaService`, `PeriodoMatriculaService`, `ProfessorService`, `CursoService`, `DisciplinaService`, `CadastroUsuarioService`, `CurriculoService` | [`backend/src/main/java/.../service`](backend/src/main/java/br/pucminas/sistemamatricula/service) |
 | Repositórios (Spring Data MongoDB) | [`backend/src/main/java/.../repository`](backend/src/main/java/br/pucminas/sistemamatricula/repository) |
+| Controllers REST (`AuthController`, `AlunoController`, `ProfessorController`, `SecretariaCadastroController`, `SecretariaMatriculaController`) | [`backend/src/main/java/.../controller`](backend/src/main/java/br/pucminas/sistemamatricula/controller) |
 
-> [!NOTE]
-> Os métodos de negócio ainda são **stubs** (têm a assinatura do diagrama, mas o corpo lança `UnsupportedOperationException`) e serão implementados na etapa do protótipo. Já implementados: `Usuario.validarSenha` e `AuthService` (login).
+### Rastreabilidade: regras de negócio x código x testes
+
+| Regra | Onde está implementada | Teste |
+| :---: | :--- | :--- |
+| RN01 - Login obrigatório | `SecurityConfig`, `AuthService.autenticar`, `Usuario.validarSenha` | `AuthControllerTest`, `UsuarioTest` |
+| RN03 - 4 obrigatórias + 2 optativas | `Aluno.podeMatricular`, `MatriculaService.matricular` | `RegrasDominioTest`, `MatriculaServiceTest` |
+| RN04 - Somente durante o período | `PeriodoMatricula.estaAberto`, `PeriodoMatriculaService.buscarPeriodoAberto` | `RegrasDominioTest`, `PeriodoMatriculaServiceTest`, `MatriculaServiceTest` |
+| RN05 - Máximo de 60 alunos | `Disciplina.inscricoesAbertas`, `MatriculaService.matricular` | `RegrasDominioTest`, `MatriculaServiceTest` |
+| RN06 - Mínimo de 3 alunos | `Disciplina.definirSituacaoFinal`, `PeriodoMatriculaService.encerrarPeriodo` | `RegrasDominioTest`, `PeriodoMatriculaServiceTest` |
+| RN07 - Notificar cobranças | `SistemaCobranca.notificar` (chamado por `MatriculaService` e `PeriodoMatriculaService`), `Cobranca.calcularValorTotal` | `MatriculaServiceTest`, `PeriodoMatriculaServiceTest`, `RegrasDominioTest` |
+| RN08 - Sem matrícula duplicada | `MatriculaService.matricular` | `MatriculaServiceTest` |
+| RN09 - Somente disciplinas do currículo | `Curriculo.contemDisciplina`, `MatriculaService.matricular` | `RegrasDominioTest`, `MatriculaServiceTest` |
 
 ---
 
@@ -348,13 +366,81 @@ Sem token, ou com token inválido, a API responde **401 Unauthorized**. Com toke
 
 ### Usuários de teste
 
-Na primeira execução, se o banco estiver vazio, o back-end cria os usuários abaixo (classe `DataInitializer`):
+Na primeira execução, se o banco estiver vazio, o back-end cria dados de exemplo (classe `DataInitializer`): 2 cursos, 8 disciplinas, o currículo de **2027/1**, um **período de matrículas aberto** e algumas matrículas já feitas.
 
 | Perfil | Usuário | Senha |
 | :--- | :--- | :--- |
 | Secretaria | `secretaria` | `secretaria123` |
-| Professor | `joaopaulo` | `professor123` |
-| Aluno | `gabriel` | `aluno123` |
+| Professor | `joaopaulo`, `mariasilva`, `carlossouza` | `professor123` |
+| Aluno | `gabriel` (sem matrículas), `ana`, `bruno`, `carla`, `diego`, `elisa` | `aluno123` |
+
+> Matrículas de exemplo: **ES101** tem 4 alunos e **ES102** tem 3 (ficarão **ativas** ao encerrar o período); **ES103** tem 2 e **ES105** tem 1 (serão **canceladas**). Para recriar os dados, apague o banco `sistema_matricula` no Atlas e reinicie o back-end.
+
+---
+
+## 🚀 Protótipo
+
+### Funcionalidades por perfil
+
+**🎓 Aluno** (`/aluno`)
+- Vê se o período de matrículas está aberto e até quando.
+- Vê as disciplinas do currículo do semestre com professor, créditos, valor, vagas ocupadas (barra de 0 a 60) e situação.
+- Matricula-se como **Obrigatória** ou **Optativa**. Os botões ficam desabilitados quando a regra não permite, e o motivo aparece ao passar o mouse ("Limite de 4 obrigatórias", "Inscrições encerradas", "Já matriculado", "Período fechado").
+- Acompanha os contadores **obrigatórias x/4** e **optativas x/2** e o **valor do semestre** enviado ao sistema de cobranças.
+- Cancela matrículas enquanto o período estiver aberto.
+
+**👨‍🏫 Professor** (`/professor`)
+- Escolhe o semestre e vê suas disciplinas com a quantidade de alunos e a situação.
+- Clica em uma disciplina para ver a lista de alunos matriculados (nome, matrícula e login).
+
+**🏫 Secretaria** (`/secretaria`), organizada em abas
+- **Período de matrículas:** vê o período atual, abre um novo período, **encerra** o período e acompanha as disciplinas com a previsão "Será ativada / Será cancelada".
+- **Currículo:** gera o currículo de um semestre escolhendo as disciplinas ofertadas.
+- **Disciplinas, Cursos, Professores e Alunos:** cadastro completo (criar, listar, editar e excluir), com validações. Exemplos: login único, código de disciplina único, e não excluir um curso que tem disciplinas.
+- **Cobranças:** notificações recebidas pelo sistema de cobranças, com o valor de cada aluno e o total do semestre.
+
+### Fluxos principais
+
+| Matricular-se em disciplina (UC03) | Encerrar período (UC14 + UC15) |
+| :---: | :---: |
+| <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v3/sequencia-matricula.puml" alt="Sequência da matrícula"> | <img src="https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gabrielmotavr/sistema_matricula/main/docs/diagramas/v3/sequencia-encerrar-periodo.puml" alt="Sequência do encerramento do período"> |
+
+> Fontes: [`sequencia-matricula.puml`](docs/diagramas/v3/sequencia-matricula.puml) e [`sequencia-encerrar-periodo.puml`](docs/diagramas/v3/sequencia-encerrar-periodo.puml).
+
+### Endpoints da API
+
+Todas as rotas, exceto o login, exigem o cabeçalho `Authorization: Bearer <token>`. Erros são devolvidos como `{"erro": "mensagem"}` (**400** dados inválidos, **401** sem login, **403** perfil sem permissão, **404** não encontrado, **422** regra de negócio violada).
+
+| Método | Rota | Perfil | Descrição |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | Público | Login (UC01) |
+| `GET` | `/api/auth/me` | Todos | Usuário logado |
+| `GET` | `/api/aluno/periodo` | Aluno | Período atual e se está aberto |
+| `GET` | `/api/aluno/disciplinas` | Aluno | Disciplinas do currículo com vagas (UC02) |
+| `GET` | `/api/aluno/matriculas` | Aluno | Minhas matrículas (UC05) |
+| `POST` | `/api/aluno/matriculas` | Aluno | Matricular `{disciplinaId, tipo}` (UC03) |
+| `DELETE` | `/api/aluno/matriculas/{id}` | Aluno | Cancelar matrícula (UC04) |
+| `GET` | `/api/aluno/cobranca` | Aluno | Valor do semestre |
+| `GET` | `/api/professor/semestres` | Professor | Semestres disponíveis |
+| `GET` | `/api/professor/disciplinas?semestre=` | Professor | Minhas disciplinas |
+| `GET` | `/api/professor/disciplinas/{id}/alunos?semestre=` | Professor | Alunos matriculados (UC07) |
+| `GET/POST/PUT/DELETE` | `/api/secretaria/cursos` | Secretaria | Manter cursos (UC08) |
+| `GET/POST/PUT/DELETE` | `/api/secretaria/disciplinas` | Secretaria | Manter disciplinas (UC09) |
+| `GET/POST/PUT/DELETE` | `/api/secretaria/professores` | Secretaria | Manter professores (UC10) |
+| `GET/POST/PUT/DELETE` | `/api/secretaria/alunos` | Secretaria | Manter alunos (UC11) |
+| `GET/POST` | `/api/secretaria/curriculos` | Secretaria | Gerar currículo (UC12) |
+| `GET` | `/api/secretaria/periodos` e `/periodos/atual` | Secretaria | Períodos de matrícula |
+| `POST` | `/api/secretaria/periodos` | Secretaria | Abrir período (UC13) |
+| `POST` | `/api/secretaria/periodos/{id}/encerrar` | Secretaria | Encerrar período (UC14 + UC15) |
+| `GET` | `/api/secretaria/acompanhamento?semestre=` | Secretaria | Disciplinas do semestre com matriculados |
+| `GET` | `/api/secretaria/cobrancas?semestre=` | Secretaria | Cobranças enviadas |
+
+### Roteiro de demonstração
+
+1. Entre como **`gabriel`**: matricule-se em 4 disciplinas obrigatórias e veja o botão "Obrigatória" ser bloqueado na 5ª; faça 2 optativas; veja o valor do semestre subir a cada matrícula; cancele uma matrícula.
+2. Entre como **`joaopaulo`**: abra **ES101** e veja a lista de alunos matriculados.
+3. Entre como **`secretaria`**: na aba **Cobranças**, veja as notificações; na aba **Período de matrículas**, veja a previsão de cada disciplina e clique em **Encerrar período**. As disciplinas com menos de 3 alunos ficam **canceladas**, e as cobranças são recalculadas.
+4. Ainda como secretaria: cadastre uma disciplina, gere o currículo de **2027/2** e abra um novo período para esse semestre.
 
 ---
 
@@ -457,9 +543,16 @@ cd backend
 
 | Classe de teste | O que verifica |
 | :--- | :--- |
+| `RegrasDominioTest` | Regras nas entidades: limites 4/2 (RN03), período aberto (RN04), 60 vagas (RN05), mínimo de 3 alunos (RN06), cálculo da cobrança, cancelamento. |
+| `MatriculaServiceTest` | Matrícula válida notifica a cobrança; recusa fora do período, fora do currículo, duplicada, 5ª obrigatória, 3ª optativa e disciplina lotada; cancelamento. |
+| `PeriodoMatriculaServiceTest` | Encerrar ativa/cancela disciplinas e recalcula cobranças; não abre período sem currículo, com outro em andamento ou com datas inválidas. |
 | `UsuarioTest` | Validação de senha com BCrypt e senha nunca guardada em texto puro. |
 | `AuthControllerTest` | Login correto devolve token, senha errada → 401, campos vazios → 400, rota sem token → 401, aluno acessando rota da secretaria → 403. |
+| `AlunoControllerTest` | JSON do período com datas ISO, matrícula usa o id do token (201), regra violada → 422, tipo inválido → 400. |
+| `SecretariaCadastroControllerTest` | Lista de alunos sem a senha, professor não acessa cadastros (403), mensagens de validação e de regra de negócio. |
 | `SistemaMatriculaApplicationTests` | O contexto do Spring sobe corretamente. |
+
+Resultado atual: **47 testes, 0 falhas**.
 
 ### Front-end
 ```bash
@@ -480,9 +573,13 @@ npm run build
 │       ├── v1/                       # Versão inicial (análise + projeto estrutural).
 │       │   ├── caso-de-uso.puml
 │       │   └── diagrama-de-classes.puml
-│       └── v2/                       # Autenticação.
+│       ├── v2/                       # Autenticação.
+│       │   ├── diagrama-de-classes.puml
+│       │   └── sequencia-login.puml
+│       └── v3/                       # Protótipo.
 │           ├── diagrama-de-classes.puml
-│           └── sequencia-login.puml
+│           ├── sequencia-matricula.puml
+│           └── sequencia-encerrar-periodo.puml
 │
 ├── frontend/                         # ⚛️ Aplicação React + Vite
 │   ├── .env.example                  # 🧩 Variáveis de ambiente do front-end.
@@ -490,10 +587,12 @@ npm run build
 │   ├── package.json                  # 📦 Dependências e scripts.
 │   └── src/
 │       ├── main.jsx / App.jsx        # 🚀 Entrada da aplicação e rotas.
-│       ├── components/               # 🧱 Layout e RotaProtegida.
+│       ├── components/               # 🧱 Layout, RotaProtegida, CrudSecao (cadastro genérico), Mensagem, Etiqueta.
 │       ├── contexts/                 # 🔐 Contexto de autenticação (usuário logado).
-│       ├── pages/                    # 📄 Login e páginas de cada perfil.
+│       ├── pages/                    # 📄 Login, AlunoPage, ProfessorPage e SecretariaPage.
+│       │   └── secretaria/           # 🗂️ Abas: Período, Currículo e Cobranças.
 │       ├── services/                 # 🔌 Cliente HTTP da API (envia o token JWT).
+│       ├── utils/                    # 🛠️ Formatação (moeda, datas) e textos dos status.
 │       └── index.css                 # 🎨 Estilos globais.
 │
 └── backend/                          # ☕ Aplicação Spring Boot (Java 25 + Maven)
@@ -503,7 +602,7 @@ npm run build
     └── src/
         ├── main/java/br/pucminas/sistemamatricula/
         │   ├── SistemaMatriculaApplication.java   # 🚀 Classe principal.
-        │   ├── config/               # 🔧 Carga inicial de dados (DataInitializer).
+        │   ├── config/               # 🔧 Dados de exemplo (DataInitializer) e relógio (ClockConfig).
         │   ├── controller/           # 🎮 Endpoints REST.
         │   ├── dto/                  # ✉️ Objetos de entrada/saída da API.
         │   ├── exception/            # 💥 Exceções e tratamento global de erros.
@@ -527,6 +626,7 @@ Todas as versões dos modelos ficam guardadas em [`docs/diagramas`](docs/diagram
 | :---: | :--- | :--- |
 | v1 | [Casos de Uso](docs/diagramas/v1/caso-de-uso.puml), [Classes](docs/diagramas/v1/diagrama-de-classes.puml) | Modelo de análise e projeto estrutural iniciais. |
 | v2 | [Classes](docs/diagramas/v2/diagrama-de-classes.puml), [Sequência do Login](docs/diagramas/v2/sequencia-login.puml) | Autenticação: `Usuario.validarSenha` passou a receber o `PasswordEncoder` (a senha agora é um hash BCrypt), nova classe `AuthService` e diagrama de sequência do login. |
+| v3 | [Classes](docs/diagramas/v3/diagrama-de-classes.puml), [Sequência da Matrícula](docs/diagramas/v3/sequencia-matricula.puml), [Sequência do Encerramento](docs/diagramas/v3/sequencia-encerrar-periodo.puml) | Protótipo: novos serviços de cadastro (`CursoService`, `DisciplinaService`, `CadastroUsuarioService`, `CurriculoService`); `SistemaCobranca` ganhou consultas (`consultarDoAluno`, `listarPorSemestre`); `PeriodoMatriculaService` ganhou `buscarPeriodoAtual`, `estaAbertoHoje` e `listarPeriodos` e passou a notificar a cobrança ao cancelar disciplinas; `Aluno.limite(tipo)`; multiplicidade `Cobranca → Disciplina` corrigida para `0..6` (a cobrança pode ficar sem disciplinas após cancelamentos). |
 
 ---
 

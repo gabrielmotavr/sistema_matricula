@@ -37,7 +37,16 @@ public class Aluno extends Usuario {
      * considerando as matrículas ativas que ele já possui no semestre.
      */
     public boolean podeMatricular(TipoMatricula tipo, List<Matricula> matriculasAtivas) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        long jaMatriculadas = matriculasAtivas.stream()
+                .filter(Matricula::estaAtiva)
+                .filter(m -> m.getTipo() == tipo)
+                .count();
+        return jaMatriculadas < limite(tipo);
+    }
+
+    /** Quantidade máxima de matrículas permitidas para o tipo informado (RN03). */
+    public static int limite(TipoMatricula tipo) {
+        return tipo == TipoMatricula.OBRIGATORIA ? MAX_OBRIGATORIAS : MAX_OPTATIVAS;
     }
 
     public String getMatricula() { return matricula; }

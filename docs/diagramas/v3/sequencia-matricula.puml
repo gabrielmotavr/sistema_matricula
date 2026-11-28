@@ -1,0 +1,50 @@
+@startuml sequencia-matricula
+title Sistema de Matrículas - Sequência: Matricular-se em Disciplina (UC03) (v3)
+autonumber
+skinparam sequenceMessageAlign center
+
+actor "Aluno" as A
+participant "Front-end\n(AlunoPage.jsx)" as FE
+participant "AlunoController" as AC
+participant "MatriculaService" as MS
+participant "PeriodoMatriculaService" as PS
+participant "Aluno /\nDisciplina /\nCurriculo" as DOM
+database "MongoDB Atlas" as DB
+participant "SistemaCobranca" as SC
+
+A -> FE : clica em "Obrigatória" ou "Optativa"
+FE -> AC : POST /api/aluno/matriculas\n{disciplinaId, tipo}\nAuthorization: Bearer <token>
+AC -> MS : matricular(alunoId do token, disciplinaId, tipo)
+
+MS -> PS : buscarPeriodoAberto()
+alt nenhum período aberto hoje (RN04)
+  PS --> MS : RegraNegocioException
+  MS --> AC : erro
+  AC --> FE : 422 {"erro": "Não há período de matrículas aberto"}
+  FE --> A : exibe a mensagem
+end
+PS --> MS : período (semestre)
+
+MS -> DB : buscar aluno, disciplina e currículo do semestre
+MS -> DOM : curriculo.contemDisciplina(disciplinaId)  [RN09]
+MS -> DB : existe matrícula ativa na mesma disciplina?  [RN08]
+MS -> DB : matrículas ativas do aluno no semestre
+MS -> DOM : aluno.podeMatricular(tipo, ativas)  [RN03: 4 obrig. / 2 opt.]
+MS -> DB : countByDisciplinaIdAndSemestreAndStatus(ATIVA)
+MS -> DOM : disciplina.inscricoesAbertas(total)  [RN05: máx. 60]
+
+alt alguma regra violada
+  MS --> AC : RegraNegocioException(mensagem)
+  AC --> FE : 422 {"erro": mensagem}
+  FE --> A : exibe a mensagem
+else todas as regras atendidas
+  MS -> DB : save(new Matricula(...))
+  MS -> SC : notificar(alunoId, semestre)  [RN07]
+  SC -> DB : recalcula e salva a Cobranca do semestre
+  SC --> MS : cobrança atualizada
+  MS --> AC : matrícula
+  AC --> FE : 201 Created
+  FE -> AC : recarrega matrículas, vagas e cobrança
+  FE --> A : "Matrícula realizada. O sistema de cobranças foi notificado."
+end
+@enduml

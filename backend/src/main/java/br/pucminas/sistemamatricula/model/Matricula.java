@@ -1,5 +1,6 @@
 package br.pucminas.sistemamatricula.model;
 
+import br.pucminas.sistemamatricula.exception.RegraNegocioException;
 import br.pucminas.sistemamatricula.model.enums.StatusMatricula;
 import br.pucminas.sistemamatricula.model.enums.TipoMatricula;
 import org.springframework.data.annotation.Id;
@@ -32,11 +33,14 @@ public class Matricula {
     }
 
     public void cancelar() {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        if (status == StatusMatricula.CANCELADA) {
+            throw new RegraNegocioException("Esta matrícula já está cancelada");
+        }
+        this.status = StatusMatricula.CANCELADA;
     }
 
     public boolean estaAtiva() {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        return status == StatusMatricula.ATIVA;
     }
 
     public String getId() { return id; }

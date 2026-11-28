@@ -1,0 +1,40 @@
+@startuml sequencia-encerrar-periodo
+title Sistema de Matrículas - Sequência: Encerrar Período (UC14 + UC15) (v3)
+autonumber
+skinparam sequenceMessageAlign center
+
+actor "Secretaria" as S
+participant "Front-end\n(PeriodoAba.jsx)" as FE
+participant "SecretariaMatriculaController" as C
+participant "PeriodoMatriculaService" as PS
+participant "PeriodoMatricula /\nDisciplina /\nMatricula" as DOM
+database "MongoDB Atlas" as DB
+participant "SistemaCobranca" as SC
+
+S -> FE : clica em "Encerrar período" e confirma
+FE -> C : POST /api/secretaria/periodos/{id}/encerrar
+C -> PS : encerrarPeriodo(id)
+PS -> DB : buscar período e currículo do semestre
+PS -> DOM : periodo.encerrar()
+
+loop para cada disciplina do currículo
+  PS -> DB : matrículas ATIVAS da disciplina no semestre
+  PS -> DOM : disciplina.definirSituacaoFinal(total)
+  alt total >= 3 (RN06)
+    DOM --> PS : ATIVA (a disciplina vai ocorrer)
+  else total < 3
+    DOM --> PS : CANCELADA
+    PS -> DOM : matricula.cancelar() para cada aluno
+    PS -> DB : saveAll(matrículas canceladas)
+  end
+end
+
+PS -> DB : saveAll(disciplinas) e save(período)
+loop para cada aluno que teve disciplina cancelada
+  PS -> SC : notificar(alunoId, semestre)  [RN07]
+  SC -> DB : recalcula a cobrança (sem a disciplina cancelada)
+end
+PS --> C : período encerrado
+C --> FE : 200 OK
+FE --> S : acompanhamento atualizado\n(disciplinas Ativas / Canceladas)
+@enduml

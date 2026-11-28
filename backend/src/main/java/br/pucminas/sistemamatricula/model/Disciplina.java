@@ -40,17 +40,18 @@ public class Disciplina {
 
     /** RN05: as inscrições ficam abertas enquanto a disciplina tiver menos de 60 alunos. */
     public boolean inscricoesAbertas(long totalMatriculados) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        return status == StatusDisciplina.EM_MATRICULA && totalMatriculados < MAX_ALUNOS;
     }
 
     /** Quantidade de vagas que ainda restam na disciplina. */
     public long vagasRestantes(long totalMatriculados) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        return Math.max(0, MAX_ALUNOS - totalMatriculados);
     }
 
     /** RN06: ao final do período, define se a disciplina fica ATIVA ou CANCELADA. */
     public StatusDisciplina definirSituacaoFinal(long totalMatriculados) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        this.status = totalMatriculados >= MIN_ALUNOS ? StatusDisciplina.ATIVA : StatusDisciplina.CANCELADA;
+        return this.status;
     }
 
     public String getId() { return id; }

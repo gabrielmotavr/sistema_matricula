@@ -25,11 +25,13 @@ public class Curso {
     }
 
     public void adicionarDisciplina(String disciplinaId) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        if (!disciplinaIds.contains(disciplinaId)) {
+            disciplinaIds.add(disciplinaId);
+        }
     }
 
     public void removerDisciplina(String disciplinaId) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        disciplinaIds.remove(disciplinaId);
     }
 
     public String getId() { return id; }

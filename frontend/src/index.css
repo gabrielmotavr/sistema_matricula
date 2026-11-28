@@ -195,3 +195,405 @@ select:focus {
   border-radius: var(--raio);
   padding: 1.25rem 1.5rem;
 }
+
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.85rem;
+}
+
+.cartao + .cartao,
+.cartao + .mensagem,
+.mensagem + .cartao,
+section > * + * {
+  margin-top: 1.25rem;
+}
+
+.contador {
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+/* ---------- Botões extras ---------- */
+.botao.pequeno {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.botao.perigo {
+  background: var(--erro);
+}
+
+.botao.perigo:hover:not(:disabled) {
+  background: #9b2c2c;
+}
+
+.col-acoes {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.col-acoes .botao + .botao {
+  margin-left: 0.4rem;
+}
+
+.link {
+  background: none;
+  border: none;
+  padding: 0.2rem 0.4rem;
+  color: var(--azul);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.link.perigo {
+  color: var(--erro);
+}
+
+.link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Mensagens ---------- */
+.mensagem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.mensagem.sucesso {
+  background: #f0fff4;
+  border: 1px solid #c6f6d5;
+  color: var(--sucesso);
+}
+
+.mensagem.erro {
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  color: var(--erro);
+}
+
+.mensagem .fechar {
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Faixa do período ---------- */
+.faixa {
+  border-radius: var(--raio);
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1.25rem;
+}
+
+.faixa.aberto {
+  background: #f0fff4;
+  border: 1px solid #9ae6b4;
+  color: #22543d;
+}
+
+.faixa.fechado {
+  background: #fffaf0;
+  border: 1px solid #fbd38d;
+  color: #7b341e;
+}
+
+/* ---------- Etiquetas ---------- */
+.etiqueta {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #edf2f7;
+  color: #4a5568;
+}
+
+.etiqueta.azul {
+  background: #ebf4ff;
+  color: #2c5282;
+}
+
+.etiqueta.verde {
+  background: #e6fffa;
+  color: #22543d;
+}
+
+.etiqueta.vermelha {
+  background: #fff5f5;
+  color: #9b2c2c;
+}
+
+.etiqueta.roxa {
+  background: #faf5ff;
+  color: #553c9a;
+}
+
+.etiqueta.amarela {
+  background: #fffff0;
+  color: #744210;
+}
+
+/* ---------- Indicadores do aluno ---------- */
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.indicador {
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.indicador .rotulo {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.indicador strong {
+  font-size: 1.5rem;
+  color: var(--azul);
+}
+
+.indicador small {
+  color: var(--texto-suave);
+}
+
+/* ---------- Tabelas ---------- */
+.tabela-rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.6rem 0.65rem;
+  border-bottom: 1px solid var(--borda);
+  vertical-align: middle;
+}
+
+th {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+tbody tr:hover {
+  background: #fafcff;
+}
+
+tr.apagada td {
+  color: #a0aec0;
+}
+
+tr.selecionada {
+  background: var(--azul-claro);
+}
+
+tfoot td {
+  border-bottom: none;
+}
+
+/* ---------- Barra de vagas ---------- */
+.vagas {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 110px;
+}
+
+.vagas .barra {
+  flex: 1;
+  height: 6px;
+  background: #edf2f7;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.vagas .preenchida {
+  height: 100%;
+  background: var(--azul);
+}
+
+/* ---------- Formulários de cadastro ---------- */
+.formulario .campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem;
+}
+
+.formulario .acoes {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.lista-selecao {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0.4rem;
+}
+
+.lista-selecao .opcao {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 400;
+  color: var(--texto);
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lista-selecao .opcao small {
+  color: var(--texto-suave);
+}
+
+/* ---------- Abas da secretaria ---------- */
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: 2px solid var(--borda);
+  margin-bottom: 1.25rem;
+}
+
+.abas button {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  padding: 0.65rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.abas button:hover {
+  color: var(--azul);
+}
+
+.abas button.ativa {
+  color: var(--azul);
+  border-bottom-color: var(--azul);
+}
+
+.periodo-atual {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.periodo-atual > div {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.periodo-atual .semestre {
+  font-size: 1.4rem;
+  color: var(--azul);
+}
+
+.titulo-com-filtro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.titulo-com-filtro h2 {
+  margin: 0;
+}
+
+/* ---------- Professor ---------- */
+.barra-filtro {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.barra-filtro label {
+  min-width: 180px;
+}
+
+.grade-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.cartao-disciplina {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.cartao-disciplina:hover,
+.cartao-disciplina.ativo {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 2px var(--azul-claro);
+}
+
+.cartao-disciplina .codigo {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.cartao-disciplina .detalhe {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .topo {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .conteudo {
+    padding: 1.25rem 0.9rem;
+  }
+}

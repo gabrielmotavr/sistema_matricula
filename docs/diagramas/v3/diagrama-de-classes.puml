@@ -1,0 +1,254 @@
+@startuml diagrama-de-classes
+!pragma layout smetana
+title Sistema de Matrículas - Diagrama de Classes (v3)
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #EEF4FB
+  BorderColor #2C5282
+}
+hide empty members
+
+package "model" {
+
+  abstract class Usuario {
+    - id: String
+    - nome: String
+    - login: String
+    - senha: String
+    + {abstract} getPerfil(): Perfil
+    + validarSenha(senhaInformada: String, encoder: PasswordEncoder): boolean
+  }
+
+  class Aluno {
+    + {static} MAX_OBRIGATORIAS: int = 4
+    + {static} MAX_OPTATIVAS: int = 2
+    - matricula: String
+    - cursoId: String
+    + getPerfil(): Perfil
+    + podeMatricular(tipo: TipoMatricula, matriculasAtivas: List<Matricula>): boolean
+    + {static} limite(tipo: TipoMatricula): int
+  }
+
+  class Professor {
+    - titulacao: String
+    + getPerfil(): Perfil
+  }
+
+  class Secretaria {
+    + getPerfil(): Perfil
+  }
+
+  class Curso {
+    - id: String
+    - nome: String
+    - creditos: int
+    - disciplinaIds: List<String>
+    + adicionarDisciplina(disciplinaId: String): void
+    + removerDisciplina(disciplinaId: String): void
+  }
+
+  class Disciplina {
+    + {static} MAX_ALUNOS: int = 60
+    + {static} MIN_ALUNOS: int = 3
+    - id: String
+    - codigo: String
+    - nome: String
+    - creditos: int
+    - valor: BigDecimal
+    - cursoId: String
+    - professorId: String
+    - status: StatusDisciplina
+    + inscricoesAbertas(totalMatriculados: long): boolean
+    + vagasRestantes(totalMatriculados: long): long
+    + definirSituacaoFinal(totalMatriculados: long): StatusDisciplina
+  }
+
+  class Curriculo {
+    - id: String
+    - semestre: String
+    - disciplinaIds: List<String>
+    + contemDisciplina(disciplinaId: String): boolean
+  }
+
+  class PeriodoMatricula {
+    - id: String
+    - semestre: String
+    - dataInicio: LocalDate
+    - dataFim: LocalDate
+    - encerrado: boolean
+    + estaAberto(data: LocalDate): boolean
+    + encerrar(): void
+  }
+
+  class Matricula {
+    - id: String
+    - alunoId: String
+    - disciplinaId: String
+    - semestre: String
+    - tipo: TipoMatricula
+    - status: StatusMatricula
+    - dataMatricula: LocalDateTime
+    + cancelar(): void
+    + estaAtiva(): boolean
+  }
+
+  class Cobranca {
+    - id: String
+    - alunoId: String
+    - semestre: String
+    - disciplinaIds: List<String>
+    - valorTotal: BigDecimal
+    - dataNotificacao: LocalDateTime
+    + calcularValorTotal(disciplinas: List<Disciplina>): void
+  }
+
+  enum Perfil {
+    ALUNO
+    PROFESSOR
+    SECRETARIA
+  }
+
+  enum TipoMatricula {
+    OBRIGATORIA
+    OPTATIVA
+  }
+
+  enum StatusMatricula {
+    ATIVA
+    CANCELADA
+  }
+
+  enum StatusDisciplina {
+    EM_MATRICULA
+    ATIVA
+    CANCELADA
+  }
+}
+
+package "service" {
+
+  class AuthService {
+    + autenticar(login: String, senha: String): LoginResponse
+    + buscarPorLogin(login: String): Optional<Usuario>
+    + loginEmUso(login: String): boolean
+  }
+
+  interface SistemaCobranca <<sistema externo>> {
+    + notificar(alunoId: String, semestre: String): Cobranca
+    + consultarDoAluno(alunoId: String, semestre: String): Optional<Cobranca>
+    + listarPorSemestre(semestre: String): List<Cobranca>
+  }
+
+  class SistemaCobrancaSimulado {
+    + notificar(alunoId: String, semestre: String): Cobranca
+    + consultarDoAluno(alunoId: String, semestre: String): Optional<Cobranca>
+    + listarPorSemestre(semestre: String): List<Cobranca>
+  }
+
+  class MatriculaService {
+    + listarDisciplinasDisponiveis(): List<Disciplina>
+    + matricular(alunoId: String, disciplinaId: String, tipo: TipoMatricula): Matricula
+    + cancelar(alunoId: String, matriculaId: String): Matricula
+    + listarMatriculasDoAluno(alunoId: String, semestre: String): List<Matricula>
+  }
+
+  class PeriodoMatriculaService {
+    + abrirPeriodo(semestre: String, dataInicio: LocalDate, dataFim: LocalDate): PeriodoMatricula
+    + encerrarPeriodo(periodoId: String): PeriodoMatricula
+    + buscarPeriodoAberto(): PeriodoMatricula
+    + buscarPeriodoAtual(): Optional<PeriodoMatricula>
+    + estaAbertoHoje(periodo: PeriodoMatricula): boolean
+    + listarPeriodos(): List<PeriodoMatricula>
+  }
+
+  class ProfessorService {
+    + listarDisciplinas(professorId: String): List<Disciplina>
+    + listarAlunosMatriculados(professorId: String, disciplinaId: String, semestre: String): List<Aluno>
+  }
+
+  class CursoService {
+    + listar(): List<Curso>
+    + buscar(id: String): Curso
+    + criar(request: CursoRequest): Curso
+    + atualizar(id: String, request: CursoRequest): Curso
+    + excluir(id: String): void
+  }
+
+  class DisciplinaService {
+    + listar(): List<Disciplina>
+    + buscar(id: String): Disciplina
+    + criar(request: DisciplinaRequest): Disciplina
+    + atualizar(id: String, request: DisciplinaRequest): Disciplina
+    + excluir(id: String): void
+    + contarMatriculados(disciplinaId: String, semestre: String): long
+    + resumir(disciplinas: List<Disciplina>, semestre: String): List<DisciplinaResumo>
+  }
+
+  class CadastroUsuarioService {
+    + listarAlunos(): List<Aluno>
+    + criarAluno(request: AlunoRequest): Aluno
+    + atualizarAluno(id: String, request: AlunoRequest): Aluno
+    + excluirAluno(id: String): void
+    + listarProfessores(): List<Professor>
+    + criarProfessor(request: ProfessorRequest): Professor
+    + atualizarProfessor(id: String, request: ProfessorRequest): Professor
+    + excluirProfessor(id: String): void
+  }
+
+  class CurriculoService {
+    + listar(): List<Curriculo>
+    + buscarPorSemestre(semestre: String): Optional<Curriculo>
+    + gerar(semestre: String, disciplinaIds: List<String>): Curriculo
+  }
+}
+
+' ---------- Herança ----------
+Usuario <|-- Aluno
+Usuario <|-- Professor
+Usuario <|-- Secretaria
+Usuario ..> Perfil
+
+' ---------- Associações do domínio ----------
+Curso "1" o-- "1..*" Disciplina : é constituído por >
+Aluno "0..*" --> "1" Curso : cursa >
+Professor "1" <-- "0..*" Disciplina : lecionada por >
+Curriculo "0..*" o-- "1..*" Disciplina : oferta >
+PeriodoMatricula "0..1" --> "1" Curriculo : semestre >
+Aluno "1" -- "0..6" Matricula : possui >
+Matricula "0..60" --> "1" Disciplina : em >
+Aluno "1" -- "0..*" Cobranca : é cobrado em >
+Cobranca "0..*" --> "0..6" Disciplina : referente a >
+Matricula ..> TipoMatricula
+Matricula ..> StatusMatricula
+Disciplina ..> StatusDisciplina
+
+' ---------- Serviços ----------
+SistemaCobranca <|.. SistemaCobrancaSimulado
+SistemaCobrancaSimulado ..> Cobranca : cria/atualiza
+MatriculaService --> SistemaCobranca : notifica >
+PeriodoMatriculaService --> SistemaCobranca : notifica >
+MatriculaService --> PeriodoMatriculaService
+MatriculaService ..> Matricula
+MatriculaService ..> Aluno
+PeriodoMatriculaService ..> PeriodoMatricula
+PeriodoMatriculaService ..> Disciplina
+ProfessorService ..> Disciplina
+ProfessorService ..> Aluno
+AuthService ..> Usuario : autentica >
+CadastroUsuarioService --> AuthService : login único >
+CadastroUsuarioService ..> Aluno
+CadastroUsuarioService ..> Professor
+CursoService ..> Curso
+DisciplinaService ..> Disciplina
+CurriculoService ..> Curriculo
+
+note bottom of Matricula
+  RN03: até 4 OBRIGATORIA + 2 OPTATIVA ativas por aluno/semestre
+  RN05: no máximo 60 matrículas ativas por disciplina
+end note
+
+note bottom of PeriodoMatriculaService
+  v3: encerrarPeriodo cancela as matrículas das
+  disciplinas canceladas (RN06) e notifica a cobrança
+end note
+@enduml

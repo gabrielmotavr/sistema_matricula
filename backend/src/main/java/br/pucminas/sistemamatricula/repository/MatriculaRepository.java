@@ -17,4 +17,8 @@ public interface MatriculaRepository extends MongoRepository<Matricula, String> 
     long countByDisciplinaIdAndSemestreAndStatus(String disciplinaId, String semestre, StatusMatricula status);
 
     boolean existsByAlunoIdAndDisciplinaIdAndSemestreAndStatus(String alunoId, String disciplinaId, String semestre, StatusMatricula status);
+
+    boolean existsByDisciplinaIdAndStatus(String disciplinaId, StatusMatricula status);
+
+    boolean existsByAlunoIdAndStatus(String alunoId, StatusMatricula status);
 }

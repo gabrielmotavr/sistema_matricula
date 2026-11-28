@@ -1,5 +1,6 @@
 package br.pucminas.sistemamatricula.model;
 
+import br.pucminas.sistemamatricula.exception.RegraNegocioException;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -27,12 +28,15 @@ public class PeriodoMatricula {
 
     /** O período está aberto se não foi encerrado e a data informada está entre o início e o fim. */
     public boolean estaAberto(LocalDate data) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        return !encerrado && !data.isBefore(dataInicio) && !data.isAfter(dataFim);
     }
 
     /** Marca o período como encerrado. */
     public void encerrar() {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        if (encerrado) {
+            throw new RegraNegocioException("O período de matrículas já está encerrado");
+        }
+        this.encerrado = true;
     }
 
     public String getId() { return id; }

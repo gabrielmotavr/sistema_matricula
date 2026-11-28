@@ -33,7 +33,11 @@ public class Cobranca {
 
     /** Recalcula as disciplinas e o valor total a partir das disciplinas matriculadas. */
     public void calcularValorTotal(List<Disciplina> disciplinas) {
-        throw new UnsupportedOperationException("Não implementado (stub)");
+        this.disciplinaIds = disciplinas.stream().map(Disciplina::getId).toList();
+        this.valorTotal = disciplinas.stream()
+                .map(Disciplina::getValor)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.dataNotificacao = LocalDateTime.now();
     }
 
     public String getId() { return id; }
