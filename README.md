@@ -343,11 +343,31 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje o proces
 
 ### Diagrama de Classes
 
+Para ficar legível, o diagrama de classes da versão atual (v4) foi dividido em três partes: o **domínio** (entidades e enumerações) e os **serviços** (divididos em dois grupos).
+
+**1. Domínio: entidades, associações e enumerações**
+
 <p align="center">
-  <img src="docs/diagramas/v4/diagrama-de-classes.svg" alt="Diagrama de Classes">
+  <img src="docs/diagramas/v4/diagrama-de-classes.svg" alt="Diagrama de Classes - Domínio">
 </p>
 
-> Fonte do diagrama (versão atual): [`docs/diagramas/v4/diagrama-de-classes.puml`](docs/diagramas/v4/diagrama-de-classes.puml) (PlantUML). Versões anteriores no [Histórico dos Modelos UML](#-histórico-dos-modelos-uml).
+> Fonte: [`diagrama-de-classes.puml`](docs/diagramas/v4/diagrama-de-classes.puml) (PlantUML).
+
+**2. Serviços de matrícula, cobrança e acesso**
+
+<p align="center">
+  <img src="docs/diagramas/v4/diagrama-de-classes-servicos.svg" alt="Diagrama de Classes - Serviços de matrícula, cobrança e acesso">
+</p>
+
+> Fonte: [`diagrama-de-classes-servicos.puml`](docs/diagramas/v4/diagrama-de-classes-servicos.puml) (PlantUML).
+
+**3. Serviços de cadastro da secretaria**
+
+<p align="center">
+  <img src="docs/diagramas/v4/diagrama-de-classes-cadastros.svg" alt="Diagrama de Classes - Serviços de cadastro">
+</p>
+
+> Fonte: [`diagrama-de-classes-cadastros.puml`](docs/diagramas/v4/diagrama-de-classes-cadastros.puml) (PlantUML). Os serviços usam as entidades do diagrama de domínio por meio dos repositórios Spring Data MongoDB. Versões anteriores no [Histórico dos Modelos UML](#-histórico-dos-modelos-uml).
 
 **Decisões de modelagem**
 
@@ -448,11 +468,21 @@ Na primeira execução, se o banco estiver vazio, o back-end cria dados de exemp
 
 ### Fluxos principais
 
-| Matricular-se em disciplina (UC03) | Encerrar período (UC14 + UC15) |
-| :---: | :---: |
-| <img src="docs/diagramas/v3/sequencia-matricula.svg" alt="Sequência da matrícula"> | <img src="docs/diagramas/v3/sequencia-encerrar-periodo.svg" alt="Sequência do encerramento do período"> |
+**Matricular-se em disciplina (UC03)**
 
-> Fontes: [`sequencia-matricula.puml`](docs/diagramas/v3/sequencia-matricula.puml) e [`sequencia-encerrar-periodo.puml`](docs/diagramas/v3/sequencia-encerrar-periodo.puml).
+<p align="center">
+  <img src="docs/diagramas/v3/sequencia-matricula.svg" alt="Diagrama de sequência da matrícula">
+</p>
+
+> Fonte: [`sequencia-matricula.puml`](docs/diagramas/v3/sequencia-matricula.puml).
+
+**Encerrar período (UC14 + UC15)**
+
+<p align="center">
+  <img src="docs/diagramas/v3/sequencia-encerrar-periodo.svg" alt="Diagrama de sequência do encerramento do período">
+</p>
+
+> Fonte: [`sequencia-encerrar-periodo.puml`](docs/diagramas/v3/sequencia-encerrar-periodo.puml).
 
 ### Endpoints da API
 
@@ -494,14 +524,35 @@ Todas as rotas, exceto o login, exigem o cabeçalho `Authorization: Bearer <toke
 
 Capturas de tela do protótipo rodando com o MongoDB Atlas (imagens em [`docs/images`](docs/images)).
 
-| Tela | Captura de Tela |
-| :---: | :---: |
-| **Login (UC01)** | **Área do Aluno (UC02 a UC05)** |
-| <img src="docs/images/login.png" alt="Tela de login" width="420px"> | <img src="docs/images/aluno.png" alt="Área do aluno com matrículas, contadores e valor do semestre" width="420px"> |
-| **Área do Professor (UC07)** | **Secretaria - Período de matrículas (UC13 a UC15)** |
-| <img src="docs/images/professor.png" alt="Área do professor com a lista de alunos de ES101" width="420px"> | <img src="docs/images/secretaria-periodo.png" alt="Secretaria: período atual e acompanhamento das disciplinas" width="420px"> |
-| **Secretaria - Cobranças (UC16)** | |
-| <img src="docs/images/secretaria-cobrancas.png" alt="Secretaria: cobranças enviadas ao sistema de cobranças" width="420px"> | |
+**Login (UC01)**
+
+<p align="center">
+  <img src="docs/images/login.png" alt="Tela de login" width="520px">
+</p>
+
+**Área do Aluno (UC02 a UC05)**
+
+<p align="center">
+  <img src="docs/images/aluno.png" alt="Área do aluno com matrículas, contadores e valor do semestre" width="900px">
+</p>
+
+**Área do Professor (UC07)**
+
+<p align="center">
+  <img src="docs/images/professor.png" alt="Área do professor com a lista de alunos de ES101" width="900px">
+</p>
+
+**Secretaria - Período de matrículas (UC13 a UC15)**
+
+<p align="center">
+  <img src="docs/images/secretaria-periodo.png" alt="Secretaria: período atual e acompanhamento das disciplinas" width="900px">
+</p>
+
+**Secretaria - Cobranças (UC16)**
+
+<p align="center">
+  <img src="docs/images/secretaria-cobrancas.png" alt="Secretaria: cobranças enviadas ao sistema de cobranças" width="900px">
+</p>
 
 **O que as telas mostram:**
 - **Aluno:** faixa de período aberto, mensagem "O sistema de cobranças foi notificado" após a matrícula (RN07), contadores **3/4 obrigatórias** e **1/2 optativas** (RN03), valor do semestre e vagas ocupadas de cada disciplina (RN05).
@@ -751,7 +802,9 @@ npm run build
 │   │   │   └── sequencia-encerrar-periodo.puml
 │   │   └── v4/                       # Revisão final (vigente).
 │   │       ├── caso-de-uso.puml
-│   │       ├── diagrama-de-classes.puml
+│   │       ├── diagrama-de-classes.puml            # Domínio.
+│   │       ├── diagrama-de-classes-servicos.puml   # Serviços de matrícula, cobrança e acesso.
+│   │       ├── diagrama-de-classes-cadastros.puml  # Serviços de cadastro da secretaria.
 │   │       ├── arquitetura.puml
 │   │       └── implantacao.puml
 │   └── images/                       # 📸 Logo e capturas de tela do protótipo.
@@ -802,11 +855,11 @@ Todas as versões dos modelos ficam guardadas em [`docs/diagramas`](docs/diagram
 | v1 | [Casos de Uso](docs/diagramas/v1/caso-de-uso.puml), [Classes](docs/diagramas/v1/diagrama-de-classes.puml) | Modelo de análise e projeto estrutural iniciais. |
 | v2 | [Classes](docs/diagramas/v2/diagrama-de-classes.puml), [Sequência do Login](docs/diagramas/v2/sequencia-login.puml) | Autenticação: `Usuario.validarSenha` passou a receber o `PasswordEncoder` (a senha agora é um hash BCrypt), nova classe `AuthService` e diagrama de sequência do login. |
 | v3 | [Classes](docs/diagramas/v3/diagrama-de-classes.puml), [Sequência da Matrícula](docs/diagramas/v3/sequencia-matricula.puml), [Sequência do Encerramento](docs/diagramas/v3/sequencia-encerrar-periodo.puml) | Protótipo: novos serviços de cadastro (`CursoService`, `DisciplinaService`, `CadastroUsuarioService`, `CurriculoService`); `SistemaCobranca` ganhou consultas (`consultarDoAluno`, `listarPorSemestre`); `PeriodoMatriculaService` ganhou `buscarPeriodoAtual`, `estaAbertoHoje` e `listarPeriodos` e passou a notificar a cobrança ao cancelar disciplinas; `Aluno.limite(tipo)`; multiplicidade `Cobranca → Disciplina` corrigida para `0..6` (a cobrança pode ficar sem disciplinas após cancelamentos). |
-| v4 | [Casos de Uso](docs/diagramas/v4/caso-de-uso.puml), [Classes](docs/diagramas/v4/diagrama-de-classes.puml), [Arquitetura](docs/diagramas/v4/arquitetura.puml), [Implantação](docs/diagramas/v4/implantacao.puml) | Revisão final dos modelos x código: novo **UC16 - Consultar Cobranças do Semestre** (surgiu no protótipo), UC05 passou a incluir o valor do semestre, UC15 passou a incluir UC06 (recalcular cobranças); novos diagramas de **arquitetura** (componentes) e **implantação**; diagrama de classes revisado contra o código (incluídos `DisciplinaService.resumirPorId` e a constante `TAMANHO_MINIMO_SENHA`). |
+| v4 | [Casos de Uso](docs/diagramas/v4/caso-de-uso.puml), Classes: [Domínio](docs/diagramas/v4/diagrama-de-classes.puml), [Serviços](docs/diagramas/v4/diagrama-de-classes-servicos.puml) e [Cadastros](docs/diagramas/v4/diagrama-de-classes-cadastros.puml), [Arquitetura](docs/diagramas/v4/arquitetura.puml), [Implantação](docs/diagramas/v4/implantacao.puml) | Revisão final dos modelos x código: novo **UC16 - Consultar Cobranças do Semestre** (surgiu no protótipo), UC05 passou a incluir o valor do semestre, UC15 passou a incluir UC06 (recalcular cobranças); novos diagramas de **arquitetura** (componentes) e **implantação**; diagrama de classes revisado contra o código (incluídos `DisciplinaService.resumirPorId` e a constante `TAMANHO_MINIMO_SENHA`) e **dividido em três diagramas** (domínio, serviços e cadastros) para melhorar a leitura. Os diagramas de caso de uso e de sequência foram redesenhados só para ficarem legíveis, sem mudar o conteúdo. |
 
 > Cada diagrama tem o fonte (`.puml`) e a imagem gerada (`.svg`) na mesma pasta.
 >
-> **Versões vigentes:** Casos de Uso **v4** · Classes **v4** · Sequências **v2** (login) e **v3** (matrícula e encerramento) · Arquitetura e Implantação **v4**.
+> **Versões vigentes:** Casos de Uso **v4** · Classes **v4** (domínio, serviços e cadastros) · Sequências **v2** (login) e **v3** (matrícula e encerramento) · Arquitetura e Implantação **v4**.
 
 ### Evolução dos modelos: inicial x final
 

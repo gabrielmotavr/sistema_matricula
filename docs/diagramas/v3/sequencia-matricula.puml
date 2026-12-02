@@ -2,6 +2,10 @@
 title Sistema de Matrículas - Sequência: Matricular-se em Disciplina (UC03) (v3)
 autonumber
 skinparam sequenceMessageAlign center
+skinparam maxMessageSize 230
+skinparam defaultFontSize 13
+skinparam sequenceArrowThickness 1.2
+skinparam sequenceGroupBodyBackgroundColor #FAFCFF
 
 actor "Aluno" as A
 participant "Front-end\n(AlunoPage.jsx)" as FE

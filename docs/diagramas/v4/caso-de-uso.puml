@@ -4,6 +4,9 @@ title Sistema de Matrículas - Diagrama de Casos de Uso (v4)
 left to right direction
 skinparam actorStyle awesome
 skinparam packageStyle rectangle
+skinparam defaultFontSize 13
+skinparam nodesep 40
+skinparam ranksep 90
 skinparam usecase {
   BackgroundColor #EEF4FB
   BorderColor #2C5282
@@ -25,7 +28,7 @@ rectangle "Sistema de Matrículas" {
   usecase "UC02 - Consultar Disciplinas\nDisponíveis" as UC02
   usecase "UC03 - Matricular-se em\nDisciplina" as UC03
   usecase "UC04 - Cancelar Matrícula" as UC04
-  usecase "UC05 - Consultar Minhas\nMatrículas e Valor do Semestre" as UC05
+  usecase "UC05 - Consultar Minhas Matrículas\ne Valor do Semestre" as UC05
   usecase "UC06 - Notificar Sistema\nde Cobranças" as UC06
 
   usecase "UC07 - Consultar Alunos\nMatriculados por Disciplina" as UC07
@@ -65,21 +68,12 @@ UC14 ..> UC15 : <<include>>
 UC15 ..> UC06 : <<include>>
 UC06 --> Cobranca
 
-note right of UC03
-  Máx. 4 obrigatórias + 2 optativas.
-  Somente durante período aberto.
-  Disciplina com 60 alunos
-  tem inscrições encerradas.
-end note
 
-note right of UC15
-  Disciplina com >= 3 alunos: ATIVA
-  Disciplina com < 3 alunos: CANCELADA
-  (matrículas canceladas e cobrança recalculada)
-end note
+Aluno -[hidden]right-> UC03
+Aluno -[hidden]right-> UC03
+Aluno -[hidden]right-> UC04
+Aluno -[hidden]right-> UC04
 
-note bottom of UC16
-  v4: incluído após o protótipo
-  (aba "Cobranças" da secretaria)
-end note
+
+
 @enduml

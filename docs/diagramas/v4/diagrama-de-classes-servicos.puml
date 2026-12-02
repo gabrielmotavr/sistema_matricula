@@ -1,0 +1,71 @@
+@startuml diagrama-de-classes-servicos
+!pragma layout smetana
+title Sistema de Matrículas - Diagrama de Classes: Serviços de Matrícula, Cobrança e Acesso (v4)
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 13
+skinparam nodesep 60
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #EEF4FB
+  BorderColor #2C5282
+}
+hide empty members
+
+class MatriculaService {
+  + listarDisciplinasDisponiveis(): List<Disciplina>
+  + matricular(alunoId: String, disciplinaId: String, tipo: TipoMatricula): Matricula
+  + cancelar(alunoId: String, matriculaId: String): Matricula
+  + listarMatriculasDoAluno(alunoId: String, semestre: String): List<Matricula>
+}
+
+class PeriodoMatriculaService {
+  + abrirPeriodo(semestre: String, dataInicio: LocalDate, dataFim: LocalDate): PeriodoMatricula
+  + encerrarPeriodo(periodoId: String): PeriodoMatricula
+  + buscarPeriodoAberto(): PeriodoMatricula
+  + buscarPeriodoAtual(): Optional<PeriodoMatricula>
+  + estaAbertoHoje(periodo: PeriodoMatricula): boolean
+  + listarPeriodos(): List<PeriodoMatricula>
+}
+
+interface SistemaCobranca <<sistema externo>> {
+  + notificar(alunoId: String, semestre: String): Cobranca
+  + consultarDoAluno(alunoId: String, semestre: String): Optional<Cobranca>
+  + listarPorSemestre(semestre: String): List<Cobranca>
+}
+
+class SistemaCobrancaSimulado {
+  + notificar(alunoId: String, semestre: String): Cobranca
+  + consultarDoAluno(alunoId: String, semestre: String): Optional<Cobranca>
+  + listarPorSemestre(semestre: String): List<Cobranca>
+}
+
+class ProfessorService {
+  + listarDisciplinas(professorId: String): List<Disciplina>
+  + listarAlunosMatriculados(professorId: String, disciplinaId: String, semestre: String): List<Aluno>
+}
+
+class AuthService {
+  + autenticar(login: String, senha: String): LoginResponse
+  + buscarPorLogin(login: String): Optional<Usuario>
+  + loginEmUso(login: String): boolean
+}
+
+MatriculaService --> PeriodoMatriculaService : consulta o período >
+MatriculaService --> SistemaCobranca : notifica >
+PeriodoMatriculaService --> SistemaCobranca : notifica >
+SistemaCobranca <|.. SistemaCobrancaSimulado
+
+ProfessorService -[hidden]right- PeriodoMatriculaService
+AuthService -[hidden]down- ProfessorService
+
+note right of PeriodoMatriculaService
+  encerrarPeriodo ativa ou cancela as disciplinas (RN06),
+  cancela as matrículas das canceladas
+  e notifica a cobrança.
+end note
+
+note right of SistemaCobrancaSimulado
+  Grava a Cobranca no MongoDB.
+  Pode ser trocada por uma integração real.
+end note
+@enduml

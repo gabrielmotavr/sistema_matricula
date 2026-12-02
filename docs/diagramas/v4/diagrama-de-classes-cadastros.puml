@@ -1,0 +1,63 @@
+@startuml diagrama-de-classes-cadastros
+!pragma layout smetana
+title Sistema de Matrículas - Diagrama de Classes: Serviços de Cadastro da Secretaria (v4)
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 13
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam class {
+  BackgroundColor #EEF4FB
+  BorderColor #2C5282
+}
+hide empty members
+
+class CursoService {
+  + listar(): List<Curso>
+  + buscar(id: String): Curso
+  + criar(request: CursoRequest): Curso
+  + atualizar(id: String, request: CursoRequest): Curso
+  + excluir(id: String): void
+}
+
+class CurriculoService {
+  + listar(): List<Curriculo>
+  + buscarPorSemestre(semestre: String): Optional<Curriculo>
+  + gerar(semestre: String, disciplinaIds: List<String>): Curriculo
+}
+
+class DisciplinaService {
+  + listar(): List<Disciplina>
+  + buscar(id: String): Disciplina
+  + criar(request: DisciplinaRequest): Disciplina
+  + atualizar(id: String, request: DisciplinaRequest): Disciplina
+  + excluir(id: String): void
+  + contarMatriculados(disciplinaId: String, semestre: String): long
+  + resumir(disciplinas: List<Disciplina>, semestre: String): List<DisciplinaResumo>
+  + resumirPorId(disciplinaIds: List<String>, semestre: String): Map<String, DisciplinaResumo>
+}
+
+class CadastroUsuarioService {
+  - {static} TAMANHO_MINIMO_SENHA: int = 6
+  + listarAlunos(): List<Aluno>
+  + criarAluno(request: AlunoRequest): Aluno
+  + atualizarAluno(id: String, request: AlunoRequest): Aluno
+  + excluirAluno(id: String): void
+  + listarProfessores(): List<Professor>
+  + criarProfessor(request: ProfessorRequest): Professor
+  + atualizarProfessor(id: String, request: ProfessorRequest): Professor
+  + excluirProfessor(id: String): void
+}
+
+class AuthService <<ver diagrama de serviços>>
+
+CadastroUsuarioService --> AuthService : garante login único >
+CursoService -[hidden]right- CurriculoService
+CursoService -[hidden]down- DisciplinaService
+CurriculoService -[hidden]down- CadastroUsuarioService
+DisciplinaService -[hidden]right- CadastroUsuarioService
+
+note bottom of DisciplinaService
+  v4: resumirPorId incluído
+  (revisão modelo x código).
+end note
+@enduml

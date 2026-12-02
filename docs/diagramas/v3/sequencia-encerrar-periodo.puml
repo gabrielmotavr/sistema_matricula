@@ -2,6 +2,10 @@
 title Sistema de Matrículas - Sequência: Encerrar Período (UC14 + UC15) (v3)
 autonumber
 skinparam sequenceMessageAlign center
+skinparam maxMessageSize 230
+skinparam defaultFontSize 13
+skinparam sequenceArrowThickness 1.2
+skinparam sequenceGroupBodyBackgroundColor #FAFCFF
 
 actor "Secretaria" as S
 participant "Front-end\n(PeriodoAba.jsx)" as FE

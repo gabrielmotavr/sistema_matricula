@@ -2,6 +2,10 @@
 title Sistema de Matrículas - Sequência do Login (UC01) (v2)
 autonumber
 skinparam sequenceMessageAlign center
+skinparam maxMessageSize 230
+skinparam defaultFontSize 13
+skinparam sequenceArrowThickness 1.2
+skinparam sequenceGroupBodyBackgroundColor #FAFCFF
 
 actor "Usuário\n(Aluno, Professor\nou Secretaria)" as U
 participant "Front-end\n(React - Login.jsx)" as FE
